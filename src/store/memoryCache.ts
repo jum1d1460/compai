@@ -1,4 +1,5 @@
 import type { CompAIMemory } from '../types/memory'
+import { isValidLanguageCode } from '../config/languagePresets'
 
 export interface MemoryCachePort {
   read(langCode: string): unknown
@@ -15,10 +16,8 @@ export interface CacheStorage {
 export const CACHE_KEY_PREFIX = 'compai_cache_'
 export const CACHE_ENVELOPE_VERSION = 1
 
-const LANGUAGE_CODE = /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/
-
 export function cacheKey(langCode: string): string {
-  if (typeof langCode !== 'string' || !LANGUAGE_CODE.test(langCode)) {
+  if (!isValidLanguageCode(langCode)) {
     throw new TypeError(`invalid_language_code: ${String(langCode)} cannot name a cache key`)
   }
   return `${CACHE_KEY_PREFIX}${langCode}.json`

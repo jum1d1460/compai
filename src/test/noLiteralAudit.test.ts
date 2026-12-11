@@ -106,3 +106,24 @@ describe('Drive copy stays in the dictionaries', () => {
     },
   )
 })
+
+function flattenLeaves(value: unknown): string[] {
+  if (typeof value === 'string') return [value]
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return []
+  return Object.values(value).flatMap(flattenLeaves)
+}
+
+describe('UI copy stays in the dictionaries', () => {
+  const shippedSentences = [...flattenLeaves(es), ...flattenLeaves(en)].filter(
+    (value) => value.trim().length >= 20,
+  )
+
+  it.each(Object.entries(sourceModules))(
+    'does not inline a shipped UI sentence in %s',
+    (_path, source) => {
+      for (const sentence of shippedSentences) {
+        expect(source).not.toContain(sentence)
+      }
+    },
+  )
+})

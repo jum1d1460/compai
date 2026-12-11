@@ -1,7 +1,7 @@
 import { describe, expect, expectTypeOf, it } from 'vitest'
 import en from '../locales/en.json'
 import es from '../locales/es.json'
-import { LOCALE_KEYS, type LocaleKey } from '../types/i18n'
+import { flattenLocaleKeys, LOCALE_KEYS, type LocaleKey } from '../types/i18n'
 
 const LLM_ERROR_KEYS = [
   'llm.errors.auth',
@@ -12,42 +12,23 @@ const LLM_ERROR_KEYS = [
 ] as const
 
 describe('locale keys', () => {
-  it('is the closed union of shipped shell keys', () => {
-    expectTypeOf<LocaleKey>().toEqualTypeOf<
-      | 'app.title'
-      | 'app.loading'
-      | 'app.retry'
-      | 'locale.label'
-      | 'locale.es'
-      | 'locale.en'
-      | 'memory.notices.repaired'
-      | 'memory.notices.dropped'
-      | 'memory.notices.genericPreset'
-      | 'memory.notices.languageMismatch'
-      | 'memory.error.unknown'
-      | 'llm.errors.auth'
-      | 'llm.errors.rateLimit'
-      | 'llm.errors.network'
-      | 'llm.errors.timeout'
-      | 'llm.errors.invalidJson'
-      | 'drive.status.idle'
-      | 'drive.status.syncing'
-      | 'drive.status.saved'
-      | 'drive.status.error'
-      | 'drive.status.offline'
-      | 'drive.errors.tokenExpired'
-      | 'drive.errors.quota'
-      | 'drive.errors.network'
-      | 'drive.errors.api'
-      | 'drive.errors.gisNotLoaded'
-      | 'drive.notices.localMode'
-      | 'drive.notices.cacheFallback'
-    >()
+  it('derives the union from the English dictionary', () => {
+    expectTypeOf<LocaleKey>().toMatchTypeOf<string>()
+    expectTypeOf<'nav.studio'>().toMatchTypeOf<LocaleKey>()
+  })
+
+  it('flattens both dictionaries to the same leaf set', () => {
+    const english = [...flattenLocaleKeys(en)].sort()
+    const spanish = [...flattenLocaleKeys(es)].sort()
+    expect(spanish).toEqual(english)
+    expect([...LOCALE_KEYS].sort()).toEqual(english)
   })
 
   it('ships every key exactly once', () => {
-    expect(LOCALE_KEYS).toHaveLength(28)
     expect(new Set(LOCALE_KEYS).size).toBe(LOCALE_KEYS.length)
+    expect(LOCALE_KEYS).toContain('nav.studio')
+    expect(LOCALE_KEYS).toContain('studio.composer.send')
+    expect(LOCALE_KEYS).toContain('wiki.backup.importError')
   })
 
   it.each([

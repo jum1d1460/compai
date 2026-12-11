@@ -1,5 +1,5 @@
 import { createDefaultMemory, DEFAULT_NATIVE_LANGUAGE } from '../config/defaultMemory'
-import { resolvePreset } from '../config/languagePresets'
+import { assertLanguageCode, resolvePreset } from '../config/languagePresets'
 import { loadMemory } from './memoryValidator'
 import { FALLBACK_LOCALE } from './uiLocale'
 import type { CompAIMemory, LoadResult } from '../types/memory'
@@ -32,15 +32,10 @@ export function createDriveError(code: DriveErrorCode, httpStatus?: number): Dri
     : new DriveError({ code, i18nKey, httpStatus })
 }
 
-const LANGUAGE_CODE = /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/
 const FOLDER_ID = /^[A-Za-z0-9_-]+$/
 
 function guard(field: string, value: unknown): TypeError {
   return new TypeError(`invalid_${field}: ${String(value)} is not a valid value`)
-}
-
-function assertLanguageCode(value: unknown): asserts value is string {
-  if (typeof value !== 'string' || !LANGUAGE_CODE.test(value)) throw guard('language_code', value)
 }
 
 function assertToken(value: unknown): asserts value is string {

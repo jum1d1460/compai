@@ -152,12 +152,9 @@ function isCollocationSuggestion(value: unknown): value is CollocationSuggestion
   return isNonEmptyString(value.expression) && isNonEmptyString(value.meaning)
 }
 
-export function isWrittenStudioResponse(value: unknown): value is WrittenStudioResponse {
+export function isMemoryUpdates(value: unknown): value is MemoryUpdates {
   if (!isPlainObject(value)) return false
-  if (!isNonEmptyString(value.reply)) return false
-  if (!Array.isArray(value.corrections) || !value.corrections.every(isCorrection)) return false
-  if (!isPlainObject(value.memory_updates)) return false
-  const updates = value.memory_updates
+  const updates = value
   if (!Array.isArray(updates.new_errors) || !updates.new_errors.every(isNewErrorSuggestion)) {
     return false
   }
@@ -167,5 +164,13 @@ export function isWrittenStudioResponse(value: unknown): value is WrittenStudioR
   ) {
     return false
   }
+  return true
+}
+
+export function isWrittenStudioResponse(value: unknown): value is WrittenStudioResponse {
+  if (!isPlainObject(value)) return false
+  if (!isNonEmptyString(value.reply)) return false
+  if (!Array.isArray(value.corrections) || !value.corrections.every(isCorrection)) return false
+  if (!isMemoryUpdates(value.memory_updates)) return false
   return true
 }

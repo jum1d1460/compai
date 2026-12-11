@@ -2,31 +2,253 @@
   "app": {
     "title": "CompAI",
     "loading": "Loading…",
-    "retry": "Retry"
+    "retry": "Retry",
+    "notices": {
+      "invalidLanguage": "The saved language isn't valid. Switching back to English (US)."
+    }
+  },
+  "common": {
+    "cancel": "Cancel",
+    "confirm": "Confirm",
+    "close": "Close",
+    "retry": "Retry",
+    "loading": "Loading…"
   },
   "locale": {
     "label": "Language",
     "es": "Spanish",
     "en": "English"
   },
-  "memory": {
-    "notices": {
-      "repaired": "Defaults were applied to {{count}} field(s).",
-      "dropped": "{{count}} entry(ies) were dropped.",
-      "genericPreset": "A generic profile was used for this language.",
-      "languageMismatch": "The file belongs to another language."
+  "nav": {
+    "label": "Views",
+    "studio": "Written Studio",
+    "voice": "Voice Bridge",
+    "wiki": "Second Brain",
+    "settings": "Settings"
+  },
+  "topbar": {
+    "targetLanguage": {
+      "label": "Language you're learning",
+      "custom": "Other language",
+      "customPlaceholder": "e.g. pt-BR",
+      "apply": "Apply",
+      "invalidCode": "Use a code like pt-BR, with no spaces or slashes."
     },
-    "error": {
-      "unknown": "An unexpected error occurred."
+    "uiLocale": {
+      "label": "Interface language"
+    },
+    "drive": {
+      "connect": "Connect Drive",
+      "connecting": "Connecting…",
+      "settingsRequired": "Add your Google Client ID in Settings to connect Drive.",
+      "openSettings": "Open Settings"
     }
+  },
+  "register": {
+    "casual": "Casual",
+    "neutral": "Neutral",
+    "formal": "Formal"
+  },
+  "strictness": {
+    "lenient": "Lenient",
+    "balanced": "Balanced",
+    "strict": "Strict"
+  },
+  "category": {
+    "grammar": "Grammar",
+    "lexis": "Lexis",
+    "pronunciation": "Pronunciation",
+    "register": "Register",
+    "orthography": "Orthography",
+    "pragmatics": "Pragmatics"
+  },
+  "studio": {
+    "title": "Written Studio",
+    "subtitle": "Write in the language you're learning and get corrections by tier.",
+    "emptyThread": "No turns yet. Write something to start.",
+    "pedagogy": {
+      "label": "Pedagogy controls",
+      "register": "Register",
+      "domain": "Domain",
+      "domainPlaceholder": "e.g. software engineering",
+      "strictness": "Strictness"
+    },
+    "composer": {
+      "label": "Your message",
+      "placeholder": "Write in the language you're learning…",
+      "send": "Send",
+      "sending": "Sending…"
+    },
+    "reply": {
+      "label": "Compa reply"
+    },
+    "corrections": {
+      "title": "Corrections",
+      "empty": "Nothing to correct in this turn.",
+      "original": "Original",
+      "corrected": "Corrected",
+      "explanation": "Explanation"
+    },
+    "tier": {
+      "grammar": "Grammar",
+      "naturalness": "Naturalness",
+      "domain_precision": "Domain precision"
+    },
+    "config": {
+      "incomplete": "Complete the URL and model in Settings before sending.",
+      "apiKeyMissing": "No API key is configured. You can send to keyless endpoints, or add one in Settings."
+    },
+    "status": {
+      "noMemory": "Loading this language's Second Brain…"
+    },
+    "errors": {
+      "sendFailed": "We couldn't complete the turn.",
+      "retry": "Retry",
+      "openSettings": "Open Settings",
+      "configRejected": "The endpoint rejected the request. Check the model and URL."
+    }
+  },
+  "voice": {
+    "title": "Voice Bridge",
+    "subtitle": "Copy this prompt into your voice tool, then dump what you practised.",
+    "prompt": {
+      "title": "Portable system prompt",
+      "description": "Paste it as-is into your real-time voice tool.",
+      "aria": "Generated voice prompt"
+    },
+    "copy": {
+      "idle": "Copy prompt",
+      "success": "Prompt copied.",
+      "error": "We couldn't copy the prompt. Select it and copy it by hand."
+    },
+    "debrief": {
+      "title": "Session debrief",
+      "description": "Paste a transcript or your notes. We'll extract errors and collocations for review.",
+      "placeholder": "Paste the transcript or your notes here…",
+      "analyze": "Extract learning",
+      "analyzing": "Extracting…",
+      "previewTitle": "Suggestions for the Second Brain",
+      "errors": "Errors",
+      "collocations": "Collocations",
+      "apply": "Add to Second Brain",
+      "applied": "Added to the Second Brain.",
+      "noSuggestions": "We found no new errors or collocations.",
+      "emptyTranscript": "Paste a transcript to start.",
+      "characterCount": "{{count}} characters",
+      "longWarning": "This note is long. The endpoint may reject it."
+    },
+    "status": {
+      "noMemory": "Loading this language's Second Brain…"
+    }
+  },
+  "wiki": {
+    "title": "Second Brain",
+    "subtitle": "Review recurring errors, collocations, and backups.",
+    "status": {
+      "noMemory": "Loading this language's Second Brain…"
+    },
+    "ledger": {
+      "title": "Recorded errors",
+      "empty": "No recorded errors yet.",
+      "occurrences": "{{count}} times",
+      "lastSeen": "Last seen: {{date}}",
+      "category": "Category",
+      "statusLabel": "Status",
+      "actions": "Actions",
+      "status": {
+        "active": "Active",
+        "resolved": "Mastered"
+      },
+      "markResolved": "Mark as mastered",
+      "markActive": "Reactivate",
+      "delete": "Delete",
+      "deleteConfirm": "Delete this error from the Second Brain?"
+    },
+    "collocations": {
+      "title": "Collocations",
+      "empty": "No saved collocations yet.",
+      "status": {
+        "learning": "Learning",
+        "mastered": "Mastered"
+      }
+    },
+    "backup": {
+      "title": "Backup",
+      "export": "Export JSON",
+      "exportSuccess": "Backup exported.",
+      "exportError": "We couldn't export the backup.",
+      "import": "Import backup",
+      "importConfirm": "This replaces the learning record for this language. Continue?",
+      "importApplying": "Applying the backup…",
+      "importSuccess": "Backup imported.",
+      "importError": "The file isn't a valid backup.",
+      "importLanguageMismatch": "The backup belongs to another language.",
+      "importRepaired": "The backup needed {{count}} repairs.",
+      "noMemory": "There is no loaded record to export."
+    }
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Configure your endpoint and Drive access. The API key is never written to disk.",
+    "llm": {
+      "title": "Model",
+      "baseUrl": {
+        "label": "Base URL",
+        "placeholder": "https://api.example.com/v1",
+        "help": "Use https:// or localhost. The endpoint receives your text and your key."
+      },
+      "apiKey": {
+        "label": "API key",
+        "placeholder": "Paste your key",
+        "help": "It stays in memory for this page and is cleared on reload."
+      },
+      "model": {
+        "label": "Model",
+        "placeholder": "model-name",
+        "help": "The identifier your endpoint expects."
+      },
+      "timeout": {
+        "label": "Timeout (ms)",
+        "help": "Maximum time to wait for a response."
+      }
+    },
+    "google": {
+      "title": "Google Drive",
+      "clientId": {
+        "label": "Google Client ID",
+        "placeholder": "123-abc.apps.googleusercontent.com",
+        "help": "Only used to request access to the files CompAI creates."
+      }
+    },
+    "save": "Save settings",
+    "saved": "Settings saved.",
+    "errors": {
+      "baseUrl": "Enter a valid URL.",
+      "model": "Enter the model name.",
+      "timeout": "The timeout must be a number greater than zero.",
+      "googleClientId": "Check the Google Client ID.",
+      "protocol": "Use an https:// address or localhost."
+    },
+    "security": {
+      "note": "Your key and Drive token are never stored in localStorage or in backups."
+    }
+  },
+  "a11y": {
+    "nav": "CompAI views",
+    "syncStatus": "Drive synchronization status",
+    "correctionTier": "Correction tier",
+    "copyPrompt": "Copy voice prompt",
+    "close": "Close",
+    "confirmDelete": "Confirm deletion",
+    "tabPanel": "View content"
   },
   "llm": {
     "errors": {
       "auth": "We couldn't authenticate with the provider. Check your API key.",
       "rateLimit": "The provider is rate-limiting requests. Wait a moment and try again.",
-      "network": "The endpoint could not complete the request. Check your connection or configuration.",
+      "network": "The endpoint couldn't complete the request. Check the connection or configuration.",
       "timeout": "The request took too long and was cancelled. Try again.",
-      "invalidJson": "The model's response does not have the expected format."
+      "invalidJson": "The model response doesn't have the expected format."
     }
   },
   "drive": {
@@ -47,6 +269,17 @@
     "notices": {
       "localMode": "You're in local mode: what you do stays in this tab and isn't uploaded to Drive.",
       "cacheFallback": "We couldn't reach Drive, so we're showing the last copy saved in this browser."
+    }
+  },
+  "memory": {
+    "notices": {
+      "repaired": "Defaults were applied to {{count}} field(s).",
+      "dropped": "{{count}} entry(ies) were dropped.",
+      "genericPreset": "A generic profile was used for this language.",
+      "languageMismatch": "The file belongs to another language."
+    },
+    "error": {
+      "unknown": "An unexpected error occurred."
     }
   }
 }

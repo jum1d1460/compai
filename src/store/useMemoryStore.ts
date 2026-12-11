@@ -13,6 +13,7 @@ import type {
   Diagnostic,
   ErrorCategory,
   ErrorLedgerEntry,
+  ErrorStatus,
   LanguageRef,
   LoadContext,
   LoadResult,
@@ -93,6 +94,9 @@ export interface MemoryStoreActions {
   ): Promise<void>
   applyTurnUpdates(updates: MemoryUpdates): void
   updatePedagogyConfig(patch: PedagogyConfigPatch): Promise<void>
+  setErrorStatus(id: string, status: ErrorStatus): void
+  removeError(id: string): void
+  replaceMemory(memory: CompAIMemory): Promise<void>
   flushPendingSync(): Promise<void>
   retrySync(): Promise<void>
   connectDrive(session: DriveSession): Promise<void>
@@ -579,6 +583,57 @@ export function createMemoryStore(
       commit(next)
     }
 
+    const setErrorStatus: MemoryStoreActions['setErrorStatus'] = (id, status) => {
+      if (status !== 'active' && status !== 'resolved') {
+        throw new TypeError('invalid_error_status: expected active or resolved')
+      }
+      const memory = get().memory
+      if (memory === null) return
+      const index = memory.error_ledger.findIndex((entry) => entry.id === id)
+      if (index < 0) return
+      const entry = memory.error_ledger[index]
+      if (entry === undefined) return
+      const errorLedger = memory.error_ledger.map((candidate, candidateIndex) =>
+        candidateIndex === index ? { ...entry, status } : candidate,
+      )
+      commit({ ...memory, error_ledger: errorLedger })
+    }
+
+    const removeError: MemoryStoreActions['removeError'] = (id) => {
+      const memory = get().memory
+      if (memory === null) return
+      const index = memory.error_ledger.findIndex((entry) => entry.id === id)
+      if (index < 0) return
+      const errorLedger = memory.error_ledger.filter((_entry, candidateIndex) => candidateIndex !== index)
+      commit({ ...memory, error_ledger: errorLedger })
+    }
+
+    const replaceMemory: MemoryStoreActions['replaceMemory'] = async (memory) => {
+      const language = get().activeTargetLang
+      if (language === null || memory.language_config.target_language.code !== language) {
+        throw new TypeError('invalid_memory_replace: target language mismatch')
+      }
+      if (
+        typeof memory.schema_version !== 'number' ||
+        !Array.isArray(memory.error_ledger) ||
+        !Array.isArray(memory.collocations)
+      ) {
+        throw new TypeError('invalid_memory_replace: incomplete memory record')
+      }
+
+      const current = get().memory
+      const next = current === null ? memory : { ...memory, language_config: current.language_config }
+      const session = get().driveSession
+
+      if (session !== null && get().driveFileId === null) {
+        set({ memory: next })
+        await get().connectDrive(session)
+        return
+      }
+
+      commit(next)
+    }
+
     const flushPendingSync: MemoryStoreActions['flushPendingSync'] = async () => {
       if (timer !== null) {
         clearTimeout(timer)
@@ -652,6 +707,9 @@ export function createMemoryStore(
       loadLanguageMemory,
       applyTurnUpdates,
       updatePedagogyConfig,
+      setErrorStatus,
+      removeError,
+      replaceMemory,
       flushPendingSync,
       retrySync,
       connectDrive,

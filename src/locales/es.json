@@ -2,23 +2,245 @@
   "app": {
     "title": "CompAI",
     "loading": "Cargando…",
-    "retry": "Reintentar"
+    "retry": "Reintentar",
+    "notices": {
+      "invalidLanguage": "El idioma guardado no es válido. Volvemos a English (US)."
+    }
+  },
+  "common": {
+    "cancel": "Cancelar",
+    "confirm": "Confirmar",
+    "close": "Cerrar",
+    "retry": "Reintentar",
+    "loading": "Cargando…"
   },
   "locale": {
     "label": "Idioma",
     "es": "Español",
     "en": "Inglés"
   },
-  "memory": {
-    "notices": {
-      "repaired": "Se aplicaron valores por defecto a {{count}} campo(s).",
-      "dropped": "Se descartaron {{count}} entrada(s).",
-      "genericPreset": "Se usó un perfil genérico para este idioma.",
-      "languageMismatch": "El archivo pertenece a otro idioma."
+  "nav": {
+    "label": "Vistas",
+    "studio": "Estudio escrito",
+    "voice": "Puente de voz",
+    "wiki": "Segundo cerebro",
+    "settings": "Ajustes"
+  },
+  "topbar": {
+    "targetLanguage": {
+      "label": "Idioma que practicas",
+      "custom": "Otro idioma",
+      "customPlaceholder": "Ej. pt-BR",
+      "apply": "Aplicar",
+      "invalidCode": "Usa un código como pt-BR, sin espacios ni barras."
     },
-    "error": {
-      "unknown": "Ocurrió un error inesperado."
+    "uiLocale": {
+      "label": "Idioma de la interfaz"
+    },
+    "drive": {
+      "connect": "Conectar Drive",
+      "connecting": "Conectando…",
+      "settingsRequired": "Añade tu Google Client ID en Ajustes para conectar Drive.",
+      "openSettings": "Abrir Ajustes"
     }
+  },
+  "register": {
+    "casual": "Informal",
+    "neutral": "Neutro",
+    "formal": "Formal"
+  },
+  "strictness": {
+    "lenient": "Flexible",
+    "balanced": "Equilibrado",
+    "strict": "Estricto"
+  },
+  "category": {
+    "grammar": "Gramática",
+    "lexis": "Léxico",
+    "pronunciation": "Pronunciación",
+    "register": "Registro",
+    "orthography": "Ortografía",
+    "pragmatics": "Pragmática"
+  },
+  "studio": {
+    "title": "Estudio escrito",
+    "subtitle": "Escribe en el idioma que practicas y recibe correcciones por niveles.",
+    "emptyThread": "Todavía no hay turnos. Escribe algo para empezar.",
+    "pedagogy": {
+      "label": "Ajuste pedagógico",
+      "register": "Registro",
+      "domain": "Dominio",
+      "domainPlaceholder": "Ej. ingeniería de software",
+      "strictness": "Exigencia"
+    },
+    "composer": {
+      "label": "Tu mensaje",
+      "placeholder": "Escribe en el idioma que practicas…",
+      "send": "Enviar",
+      "sending": "Enviando…"
+    },
+    "reply": {
+      "label": "Respuesta del compa"
+    },
+    "corrections": {
+      "title": "Correcciones",
+      "empty": "Nada que corregir en este turno.",
+      "original": "Original",
+      "corrected": "Corregido",
+      "explanation": "Explicación"
+    },
+    "tier": {
+      "grammar": "Gramática",
+      "naturalness": "Naturalidad",
+      "domain_precision": "Precisión del dominio"
+    },
+    "config": {
+      "incomplete": "Completa la URL y el modelo en Ajustes antes de enviar.",
+      "apiKeyMissing": "No hay API key configurada. Puedes enviar a endpoints sin clave, o añadirla en Ajustes."
+    },
+    "status": {
+      "noMemory": "Cargando el segundo cerebro de este idioma…"
+    },
+    "errors": {
+      "sendFailed": "No pudimos completar el turno.",
+      "retry": "Reintentar",
+      "openSettings": "Abrir Ajustes",
+      "configRejected": "El endpoint rechazó la solicitud. Revisa el modelo y la URL."
+    }
+  },
+  "voice": {
+    "title": "Puente de voz",
+    "subtitle": "Copia este prompt en tu herramienta de voz y luego vuelca lo que hayas practicado.",
+    "prompt": {
+      "title": "System prompt portátil",
+      "description": "Pégalo tal cual en tu herramienta de voz en tiempo real.",
+      "aria": "Prompt de voz generado"
+    },
+    "copy": {
+      "idle": "Copiar prompt",
+      "success": "Prompt copiado.",
+      "error": "No pudimos copiar el prompt. Selecciónalo y cópialo a mano."
+    },
+    "debrief": {
+      "title": "Debrief de la sesión",
+      "description": "Pega una transcripción o tus notas. Extraeremos errores y colocaciones para revisarlos.",
+      "placeholder": "Pega aquí la transcripción o tus notas…",
+      "analyze": "Extraer aprendizajes",
+      "analyzing": "Extrayendo…",
+      "previewTitle": "Sugerencias para el segundo cerebro",
+      "errors": "Errores",
+      "collocations": "Colocaciones",
+      "apply": "Añadir al segundo cerebro",
+      "applied": "Añadido al segundo cerebro.",
+      "noSuggestions": "No encontramos errores ni colocaciones nuevas.",
+      "emptyTranscript": "Pega una transcripción para empezar.",
+      "characterCount": "{{count}} caracteres",
+      "longWarning": "La nota es muy larga. El endpoint podría rechazarla."
+    },
+    "status": {
+      "noMemory": "Cargando el segundo cerebro de este idioma…"
+    }
+  },
+  "wiki": {
+    "title": "Segundo cerebro",
+    "subtitle": "Revisa tus errores recurrentes, colocaciones y copias de seguridad.",
+    "status": {
+      "noMemory": "Cargando el segundo cerebro de este idioma…"
+    },
+    "ledger": {
+      "title": "Errores registrados",
+      "empty": "Todavía no hay errores registrados.",
+      "occurrences": "{{count}} veces",
+      "lastSeen": "Última vez: {{date}}",
+      "category": "Categoría",
+      "statusLabel": "Estado",
+      "actions": "Acciones",
+      "status": {
+        "active": "Activo",
+        "resolved": "Dominado"
+      },
+      "markResolved": "Marcar como dominado",
+      "markActive": "Reactivar",
+      "delete": "Eliminar",
+      "deleteConfirm": "¿Eliminar este error del segundo cerebro?"
+    },
+    "collocations": {
+      "title": "Colocaciones",
+      "empty": "Todavía no hay colocaciones guardadas.",
+      "status": {
+        "learning": "Aprendiendo",
+        "mastered": "Dominada"
+      }
+    },
+    "backup": {
+      "title": "Copia de seguridad",
+      "export": "Exportar JSON",
+      "exportSuccess": "Copia exportada.",
+      "exportError": "No pudimos exportar la copia.",
+      "import": "Importar copia",
+      "importConfirm": "Esto reemplaza el aprendizaje de este idioma. ¿Continuar?",
+      "importApplying": "Aplicando la copia…",
+      "importSuccess": "Copia importada.",
+      "importError": "El archivo no es una copia válida.",
+      "importLanguageMismatch": "La copia pertenece a otro idioma.",
+      "importRepaired": "La copia necesitó {{count}} reparaciones.",
+      "noMemory": "No hay un registro cargado para exportar."
+    }
+  },
+  "settings": {
+    "title": "Ajustes",
+    "subtitle": "Configura tu endpoint y el acceso a Drive. La API key nunca se guarda en disco.",
+    "llm": {
+      "title": "Modelo",
+      "baseUrl": {
+        "label": "URL base",
+        "placeholder": "https://api.ejemplo.com/v1",
+        "help": "Usa https:// o localhost. El endpoint recibe tu texto y tu clave."
+      },
+      "apiKey": {
+        "label": "API key",
+        "placeholder": "Pega tu clave",
+        "help": "Se queda en memoria durante esta página y se borra al recargar."
+      },
+      "model": {
+        "label": "Modelo",
+        "placeholder": "nombre-del-modelo",
+        "help": "El identificador que espera tu endpoint."
+      },
+      "timeout": {
+        "label": "Timeout (ms)",
+        "help": "Tiempo máximo de espera por respuesta."
+      }
+    },
+    "google": {
+      "title": "Google Drive",
+      "clientId": {
+        "label": "Google Client ID",
+        "placeholder": "123-abc.apps.googleusercontent.com",
+        "help": "Solo se usa para pedir acceso a los archivos que crea CompAI."
+      }
+    },
+    "save": "Guardar ajustes",
+    "saved": "Ajustes guardados.",
+    "errors": {
+      "baseUrl": "Escribe una URL válida.",
+      "model": "Escribe el nombre del modelo.",
+      "timeout": "El timeout debe ser un número mayor que cero.",
+      "googleClientId": "Revisa el Google Client ID.",
+      "protocol": "Usa una dirección https:// o localhost."
+    },
+    "security": {
+      "note": "Tu clave y tu token de Drive nunca se guardan en localStorage ni en las copias."
+    }
+  },
+  "a11y": {
+    "nav": "Vistas de CompAI",
+    "syncStatus": "Estado de sincronización con Drive",
+    "correctionTier": "Nivel de corrección",
+    "copyPrompt": "Copiar prompt de voz",
+    "close": "Cerrar",
+    "confirmDelete": "Confirmar eliminación",
+    "tabPanel": "Contenido de la vista"
   },
   "llm": {
     "errors": {
@@ -47,6 +269,17 @@
     "notices": {
       "localMode": "Estás en modo local: lo que hagas se queda en esta pestaña y no se sube a Drive.",
       "cacheFallback": "No pudimos alcanzar Drive, así que mostramos la última copia guardada en este navegador."
+    }
+  },
+  "memory": {
+    "notices": {
+      "repaired": "Se aplicaron valores por defecto a {{count}} campo(s).",
+      "dropped": "Se descartaron {{count}} entrada(s).",
+      "genericPreset": "Se usó un perfil genérico para este idioma.",
+      "languageMismatch": "El archivo pertenece a otro idioma."
+    },
+    "error": {
+      "unknown": "Ocurrió un error inesperado."
     }
   }
 }

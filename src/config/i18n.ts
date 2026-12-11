@@ -1,4 +1,5 @@
 import { createInstance, type i18n as I18nInstance } from 'i18next'
+import { initReactI18next } from 'react-i18next'
 import en from '../locales/en.json'
 import es from '../locales/es.json'
 import type { UILocale } from '../types/memory'
@@ -13,6 +14,7 @@ export interface CreateI18nOptions {
 
 export function createI18n(options: CreateI18nOptions = {}): I18nInstance {
   const instance = createInstance()
+  instance.use(initReactI18next)
 
   void instance.init({
     resources: {

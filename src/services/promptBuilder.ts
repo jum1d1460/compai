@@ -20,7 +20,7 @@ function compareAscending(left: string, right: string): number {
   return 0
 }
 
-function compareActiveErrors(left: ErrorLedgerEntry, right: ErrorLedgerEntry): number {
+export function compareLedgerEntries(left: ErrorLedgerEntry, right: ErrorLedgerEntry): number {
   if (left.occurrences !== right.occurrences) {
     return right.occurrences - left.occurrences
   }
@@ -33,7 +33,7 @@ export function selectActiveErrors(memory: CompAIMemory): readonly ErrorLedgerEn
   return memory.error_ledger
     .filter((entry) => entry.status === 'active')
     .slice()
-    .sort(compareActiveErrors)
+    .sort(compareLedgerEntries)
     .slice(0, MAX_ACTIVE_ERRORS)
 }
 
@@ -226,5 +226,44 @@ export function buildVoiceBridgePrompt(memory: CompAIMemory): string {
     section('Oral correction policy', ORAL_CORRECTION_TEXT),
     section('Pronunciation and prosody focus', prosodySection(memory)),
     section('Portability', PORTABILITY_TEXT),
+  ].join('\n\n')
+}
+
+const DEBRIEF_RESPONSE_SKELETON = `{
+  "new_errors": [
+    {
+      "category": "grammar | lexis | pronunciation | register | orthography | pragmatics",
+      "pattern": "<string>",
+      "correction": "<string>"
+    }
+  ],
+  "suggested_collocations": [
+    {
+      "expression": "<string>",
+      "meaning": "<string>"
+    }
+  ]
+}`
+
+const DEBRIEF_INSTRUCTIONS = [
+  'Read the transcript below as a spoken practice session in the target language.',
+  'Extract only recurring errors that the learner actually produced and useful collocations that appear in the transcript.',
+  'Do not invent errors, corrections, expressions, or meanings.',
+  'Use exactly one of the six error categories for every new error.',
+  'Return exactly one bare JSON object with no surrounding prose and no markdown fence.',
+  'The object must match this structure:',
+  DEBRIEF_RESPONSE_SKELETON,
+  'Both arrays may be empty when the transcript contains nothing new.',
+].join('\n')
+
+export function buildVoiceDebriefPrompt(memory: CompAIMemory, transcript: string): string {
+  if (typeof transcript !== 'string' || transcript.trim() === '') {
+    throw new TypeError('invalid_voice_transcript: expected non-empty transcript text')
+  }
+  return [
+    ...renderContextSections(memory),
+    section('Relevant collocations', collocationsSection(memory)),
+    section('Debrief instructions', DEBRIEF_INSTRUCTIONS),
+    section('Transcript', transcript.trim()),
   ].join('\n\n')
 }

@@ -72,6 +72,18 @@ export function isDedicatedPreset(code: string): boolean {
   return Object.prototype.hasOwnProperty.call(LANGUAGE_PRESETS, code)
 }
 
+export const LANGUAGE_CODE = /^[A-Za-z0-9]+(?:-[A-Za-z0-9]+)*$/
+
+export function isValidLanguageCode(value: unknown): value is string {
+  return typeof value === 'string' && LANGUAGE_CODE.test(value)
+}
+
+export function assertLanguageCode(value: unknown): asserts value is string {
+  if (!isValidLanguageCode(value)) {
+    throw new TypeError(`invalid_language_code: ${String(value)} is not a valid language code`)
+  }
+}
+
 export function resolvePreset(code: string): LanguagePreset {
   const dedicated = LANGUAGE_PRESETS[code]
   if (dedicated !== undefined) return dedicated
