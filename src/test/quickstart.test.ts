@@ -283,7 +283,7 @@ describe('quickstart S1-S10 — prompt compiler and LLM client', () => {
   })
 
   it('S9 wires every error code to a shipped locale key', () => {
-    expect(LOCALE_KEYS).toHaveLength(16)
+    expect(LOCALE_KEYS).toHaveLength(28)
     for (const key of Object.values(ERROR_I18N_KEYS)) {
       expect(LOCALE_KEYS).toContain(key)
     }

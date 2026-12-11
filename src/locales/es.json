@@ -28,5 +28,25 @@
       "timeout": "La solicitud tardó demasiado y se canceló. Inténtalo de nuevo.",
       "invalidJson": "La respuesta del modelo no tiene el formato esperado."
     }
+  },
+  "drive": {
+    "status": {
+      "idle": "Sin cambios pendientes",
+      "syncing": "Guardando en Drive…",
+      "saved": "Guardado en Drive",
+      "error": "No pudimos guardar",
+      "offline": "Solo en este navegador"
+    },
+    "errors": {
+      "tokenExpired": "Tu sesión de Google caducó. Vuelve a conectar Drive y seguimos donde quedamos.",
+      "quota": "Drive está limitando las solicitudes. Espera un momento y reintenta.",
+      "network": "No pudimos hablar con Drive. Revisa tu conexión y reintenta.",
+      "api": "Drive rechazó la operación. Reintenta o revisa el archivo.",
+      "gisNotLoaded": "No cargó el acceso de Google. Revisa si el bloqueador del navegador lo está frenando."
+    },
+    "notices": {
+      "localMode": "Estás en modo local: lo que hagas se queda en esta pestaña y no se sube a Drive.",
+      "cacheFallback": "No pudimos alcanzar Drive, así que mostramos la última copia guardada en este navegador."
+    }
   }
 }

@@ -8,7 +8,7 @@ export interface FactoryOptions {
   readonly nativeLanguage?: LanguageRef
 }
 
-const DEFAULT_NATIVE_LANGUAGE: LanguageRef = Object.freeze({
+export const DEFAULT_NATIVE_LANGUAGE: LanguageRef = Object.freeze({
   code: 'es',
   label: 'Español',
   direction: 'ltr',

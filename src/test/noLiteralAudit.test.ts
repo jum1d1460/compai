@@ -63,3 +63,46 @@ describe('LLM error copy stays in the dictionaries', () => {
     },
   )
 })
+
+describe('Drive copy stays in the dictionaries', () => {
+  const shippedSentences = [
+    es.drive.status.idle,
+    es.drive.status.syncing,
+    es.drive.status.saved,
+    es.drive.status.error,
+    es.drive.status.offline,
+    es.drive.errors.tokenExpired,
+    es.drive.errors.quota,
+    es.drive.errors.network,
+    es.drive.errors.api,
+    es.drive.errors.gisNotLoaded,
+    es.drive.notices.localMode,
+    es.drive.notices.cacheFallback,
+    en.drive.status.idle,
+    en.drive.status.syncing,
+    en.drive.status.saved,
+    en.drive.status.error,
+    en.drive.status.offline,
+    en.drive.errors.tokenExpired,
+    en.drive.errors.quota,
+    en.drive.errors.network,
+    en.drive.errors.api,
+    en.drive.errors.gisNotLoaded,
+    en.drive.notices.localMode,
+    en.drive.notices.cacheFallback,
+  ]
+
+  it('scans the store and service modules', () => {
+    expect(Object.keys(sourceModules)).toContain('../store/useMemoryStore.ts')
+    expect(Object.keys(sourceModules)).toContain('../services/googleDrive.ts')
+  })
+
+  it.each(Object.entries(sourceModules))(
+    'does not inline shipped Drive copy in %s',
+    (_path, source) => {
+      for (const sentence of shippedSentences) {
+        expect(source).not.toContain(sentence)
+      }
+    },
+  )
+})

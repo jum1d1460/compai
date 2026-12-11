@@ -28,5 +28,25 @@
       "timeout": "The request took too long and was cancelled. Try again.",
       "invalidJson": "The model's response does not have the expected format."
     }
+  },
+  "drive": {
+    "status": {
+      "idle": "No pending changes",
+      "syncing": "Saving to Drive…",
+      "saved": "Saved to Drive",
+      "error": "We couldn't save",
+      "offline": "This browser only"
+    },
+    "errors": {
+      "tokenExpired": "Your Google session expired. Reconnect Drive and we'll pick up where we left off.",
+      "quota": "Drive is limiting requests. Wait a moment and try again.",
+      "network": "We couldn't reach Drive. Check your connection and try again.",
+      "api": "Drive rejected the operation. Retry or check the file.",
+      "gisNotLoaded": "Google sign-in didn't load. Check whether your browser blocker is stopping it."
+    },
+    "notices": {
+      "localMode": "You're in local mode: what you do stays in this tab and isn't uploaded to Drive.",
+      "cacheFallback": "We couldn't reach Drive, so we're showing the last copy saved in this browser."
+    }
   }
 }

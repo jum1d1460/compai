@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { createDefaultMemory } from '../config/defaultMemory'
+import { DEFAULT_NATIVE_LANGUAGE, createDefaultMemory } from '../config/defaultMemory'
 import { SCHEMA_VERSION } from '../types/memory'
+
+describe('DEFAULT_NATIVE_LANGUAGE', () => {
+  it('is exported, frozen, and shaped like a LanguageRef', () => {
+    expect(DEFAULT_NATIVE_LANGUAGE).toEqual({ code: 'es', label: 'Español', direction: 'ltr' })
+    expect(Object.isFrozen(DEFAULT_NATIVE_LANGUAGE)).toBe(true)
+  })
+})
 
 describe('createDefaultMemory', () => {
   it('builds a complete German record from its preset', () => {

@@ -30,11 +30,23 @@ describe('locale keys', () => {
       | 'llm.errors.network'
       | 'llm.errors.timeout'
       | 'llm.errors.invalidJson'
+      | 'drive.status.idle'
+      | 'drive.status.syncing'
+      | 'drive.status.saved'
+      | 'drive.status.error'
+      | 'drive.status.offline'
+      | 'drive.errors.tokenExpired'
+      | 'drive.errors.quota'
+      | 'drive.errors.network'
+      | 'drive.errors.api'
+      | 'drive.errors.gisNotLoaded'
+      | 'drive.notices.localMode'
+      | 'drive.notices.cacheFallback'
     >()
   })
 
   it('ships every key exactly once', () => {
-    expect(LOCALE_KEYS).toHaveLength(16)
+    expect(LOCALE_KEYS).toHaveLength(28)
     expect(new Set(LOCALE_KEYS).size).toBe(LOCALE_KEYS.length)
   })
 
