@@ -144,7 +144,7 @@ export function SettingsForm({ settingsStore, createClient }: SettingsFormProps)
       }}
     >
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold text-slate-900">{t('settings.llm.title')}</h2>
+        <h2 className="text-lg font-semibold text-ink">{t('settings.llm.title')}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <TextField
             id={fieldIds.baseUrl}
@@ -206,10 +206,10 @@ export function SettingsForm({ settingsStore, createClient }: SettingsFormProps)
             />
           )}
         </div>
-        <p className="text-xs text-slate-500">{t('settings.connection.hint')}</p>
+        <p className="text-xs text-ink-soft">{t('settings.connection.hint')}</p>
       </section>
       <section className="flex flex-col gap-3">
-        <h2 className="text-lg font-semibold text-slate-900">{t('settings.google.title')}</h2>
+        <h2 className="text-lg font-semibold text-ink">{t('settings.google.title')}</h2>
         <div className="grid gap-4 md:grid-cols-2">
           <TextField
             id={fieldIds.googleClientId}
@@ -226,7 +226,7 @@ export function SettingsForm({ settingsStore, createClient }: SettingsFormProps)
         <Button type="submit">{t('settings.save')}</Button>
         <StatusAnnouncer message={saved ? t('settings.saved') : undefined} tone="success" />
       </div>
-      <p className="text-xs text-slate-500">{t('settings.security.note')}</p>
+      <p className="text-xs text-ink-soft">{t('settings.security.note')}</p>
     </form>
   )
 }

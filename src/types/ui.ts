@@ -1,4 +1,4 @@
-export type ViewId = 'studio' | 'voice' | 'wiki' | 'settings'
+export type ViewId = 'today' | 'voice' | 'wiki' | 'settings'
 
 export interface ClipboardPort {
   writeText(text: string): Promise<void>

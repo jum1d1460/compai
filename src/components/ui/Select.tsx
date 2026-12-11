@@ -19,7 +19,7 @@ export function Select({ label, options, error, help, className, id, ...rest }: 
   const describedBy = error === undefined && help === undefined ? undefined : `${selectId}-help`
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={selectId} className="text-sm font-medium text-slate-700">
+      <label htmlFor={selectId} className="text-sm font-medium text-ink-soft">
         {label}
       </label>
       <select
@@ -27,7 +27,7 @@ export function Select({ label, options, error, help, className, id, ...rest }: 
         aria-invalid={error === undefined ? undefined : true}
         aria-describedby={describedBy}
         className={cn(
-          'rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-500 focus:outline-none',
+          'min-h-11 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink focus:border-accent focus:outline-none',
           className,
         )}
         {...rest}
@@ -39,12 +39,12 @@ export function Select({ label, options, error, help, className, id, ...rest }: 
         ))}
       </select>
       {error === undefined ? null : (
-        <p id={describedBy} className="text-sm text-red-700">
+        <p id={describedBy} className="text-sm text-danger">
           {error}
         </p>
       )}
       {error === undefined && help !== undefined ? (
-        <p id={describedBy} className="text-xs text-slate-500">
+        <p id={describedBy} className="text-xs text-ink-soft">
           {help}
         </p>
       ) : null}

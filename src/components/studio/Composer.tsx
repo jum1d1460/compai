@@ -8,18 +8,20 @@ export interface ComposerProps {
   readonly onSend: () => void
   readonly sending: boolean
   readonly disabled: boolean
+  readonly autoFocus?: boolean
 }
 
-export function Composer({ value, onChange, onSend, sending, disabled }: ComposerProps) {
+export function Composer({ value, onChange, onSend, sending, disabled, autoFocus = false }: ComposerProps) {
   const { t } = useTranslation()
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-white p-3 ring-1 ring-slate-200">
+    <div className="flex flex-col gap-2 rounded-xl bg-surface p-3 ring-1 ring-line">
       <TextArea
         label={t('studio.composer.label')}
         placeholder={t('studio.composer.placeholder')}
         value={value}
         onChange={(event) => onChange(event.target.value)}
         disabled={disabled || sending}
+        autoFocus={autoFocus}
         onKeyDown={(event) => {
           if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
             event.preventDefault()

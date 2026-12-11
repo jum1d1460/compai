@@ -14,11 +14,11 @@ export interface PromptPreviewProps {
 export function PromptPreview({ prompt, copyState, onCopy, disabled }: PromptPreviewProps) {
   const { t } = useTranslation()
   return (
-    <section className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
+    <section className="rounded-xl bg-surface p-4 ring-1 ring-line">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
         <div>
-          <h2 className="text-lg font-semibold text-slate-900">{t('voice.prompt.title')}</h2>
-          <p className="mt-1 text-sm text-slate-600">{t('voice.prompt.description')}</p>
+          <h2 className="text-lg font-semibold text-ink">{t('voice.prompt.title')}</h2>
+          <p className="mt-1 text-sm text-ink-soft">{t('voice.prompt.description')}</p>
         </div>
         <Button onClick={onCopy} disabled={disabled} aria-label={t('a11y.copyPrompt')}>
           <Copy aria-hidden="true" className="h-4 w-4" />
@@ -27,7 +27,7 @@ export function PromptPreview({ prompt, copyState, onCopy, disabled }: PromptPre
       </div>
       <pre
         aria-label={t('voice.prompt.aria')}
-        className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap rounded-lg bg-slate-950 p-3 text-xs leading-relaxed text-slate-100"
+        className="mt-3 max-h-80 overflow-auto whitespace-pre-wrap rounded-lg bg-ink p-3 text-xs leading-relaxed text-paper"
       >
         {prompt}
       </pre>

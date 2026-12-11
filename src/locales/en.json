@@ -21,11 +21,19 @@
     "en": "English"
   },
   "nav": {
-    "label": "Views",
-    "studio": "Written Studio",
+    "label": "Main navigation",
     "voice": "Voice Bridge",
-    "wiki": "Second Brain",
-    "settings": "Settings"
+    "wiki": "Second Brain & Anki",
+    "settings": "Settings",
+    "menu": {
+      "open": "Open menu",
+      "close": "Close menu"
+    },
+    "drawer": {
+      "title": "Go to",
+      "language": "Interface language"
+    },
+    "today": "Today’s Session"
   },
   "topbar": {
     "targetLanguage": {
@@ -43,7 +51,8 @@
       "connecting": "Connecting…",
       "settingsRequired": "Add your Google Client ID in Settings to connect Drive.",
       "openSettings": "Open Settings",
-      "lastSynced": "Last sync: {{date}}"
+      "lastSynced": "Last sync: {{date}}",
+      "statusAria": "Drive status: {{status}}"
     }
   },
   "register": {
@@ -73,7 +82,11 @@
       "register": "Register",
       "domain": "Domain",
       "domainPlaceholder": "e.g. software engineering",
-      "strictness": "Strictness"
+      "strictness": "Strictness",
+      "show": "Adjust pedagogy",
+      "hide": "Hide pedagogy",
+      "summary": "{{register}} · {{domain}} · {{strictness}}",
+      "noDomain": "No domain set"
     },
     "composer": {
       "label": "Your message",
@@ -108,7 +121,8 @@
       "retry": "Retry",
       "openSettings": "Open Settings",
       "configRejected": "The endpoint rejected the request. Check the model and URL."
-    }
+    },
+    "emptyThreadHint": "What you write and the corrections will appear here."
   },
   "voice": {
     "title": "Voice Bridge",
@@ -289,7 +303,8 @@
     "copyPrompt": "Copy voice prompt",
     "close": "Close",
     "confirmDelete": "Confirm deletion",
-    "tabPanel": "View content"
+    "tabPanel": "View content",
+    "skipToContent": "Skip to content"
   },
   "llm": {
     "errors": {
@@ -329,6 +344,48 @@
     },
     "error": {
       "unknown": "An unexpected error occurred."
+    }
+  },
+  "footer": {
+    "label": "Documentation",
+    "links": {
+      "quickStart": "Quick start",
+      "driveSetup": "Google Drive setup",
+      "llmSetup": "Model configuration",
+      "repository": "Repository"
+    },
+    "opensInNewTab": "{{label}} (opens in a new tab)"
+  },
+  "calendar": {
+    "label": "Practice calendar",
+    "weekLabel": "This week",
+    "monthView": "Month view",
+    "today": "Today",
+    "expand": "Show month",
+    "collapse": "Hide month",
+    "previousMonth": "Previous month",
+    "nextMonth": "Next month",
+    "activity": "Has practice",
+    "noActivity": "No practice",
+    "dayLabel": "{{date}}, {{status}}",
+    "dayLabelToday": "{{date}}, today, {{status}}",
+    "backToToday": "Back to today",
+    "reviewTitle": "Reviewing {{date}}",
+    "empty": {
+      "title": "No practice on {{date}}",
+      "description": "Nothing was saved for this day. Pick another day or go back to today."
+    },
+    "announce": {
+      "review": "Showing the session for {{date}}.",
+      "today": "Back to today’s session."
+    }
+  },
+  "today": {
+    "title": "Today’s Session",
+    "reviewSubtitle": "Read-only review. Nothing here changes your saved history.",
+    "reviewBadge": "Read-only",
+    "status": {
+      "noMemory": "Loading this language’s session…"
     }
   }
 }

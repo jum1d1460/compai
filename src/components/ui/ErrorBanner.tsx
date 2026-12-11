@@ -22,7 +22,7 @@ export function ErrorBanner({
     <div
       role="alert"
       className={cn(
-        'flex flex-col gap-2 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-900 sm:flex-row sm:items-center sm:justify-between',
+        'flex flex-col gap-2 rounded-lg border border-danger/30 bg-danger/5 p-3 text-sm text-danger sm:flex-row sm:items-center sm:justify-between',
         className,
       )}
     >

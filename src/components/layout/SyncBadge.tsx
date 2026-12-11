@@ -6,6 +6,7 @@ import type { SyncBadgeModel } from '../hooks/useSyncBadge'
 
 export interface SyncBadgeProps {
   readonly model: SyncBadgeModel
+  readonly compact?: boolean
   readonly className?: string
 }
 
@@ -25,25 +26,47 @@ const TONES = {
   error: 'error',
 } as const
 
-export function SyncBadge({ model, className }: SyncBadgeProps) {
+export function SyncBadge({ model, compact = false, className }: SyncBadgeProps) {
   const { t } = useTranslation()
   const Icon = ICONS[model.state]
+  const label = t(model.statusKey)
+
   return (
-    <div className={cn('flex flex-col items-start gap-1', className)}>
-      <span role="status" aria-live="polite" aria-label={t('a11y.syncStatus')}>
-        <Badge tone={TONES[model.state]}>
+    <div className={cn('flex min-w-0 flex-col items-start gap-1', className)}>
+      <span
+        role="status"
+        aria-live="polite"
+        aria-label={t('topbar.drive.statusAria', { status: label })}
+      >
+        <Badge tone={TONES[model.state]} className={compact ? 'min-h-8 px-2.5' : undefined}>
           <Icon
             aria-hidden="true"
             className={cn('mr-1 h-3.5 w-3.5', model.state === 'syncing' && 'animate-spin')}
           />
-          {t(model.statusKey)}
+          <span className={compact ? 'max-[480px]:sr-only' : undefined}>{label}</span>
         </Badge>
       </span>
       {model.errorKey === null ? null : (
-        <span className="text-xs text-red-700">{t(model.errorKey)}</span>
+        <span
+          title={t(model.errorKey)}
+          className={cn(
+            'block max-w-64 truncate text-xs text-danger',
+            compact && 'max-[480px]:sr-only',
+          )}
+        >
+          {t(model.errorKey)}
+        </span>
       )}
       {model.errorKey === null && model.noticeKey !== null ? (
-        <span className="text-xs text-slate-600">{t(model.noticeKey)}</span>
+        <span
+          title={t(model.noticeKey)}
+          className={cn(
+            'block max-w-64 truncate text-xs text-ink-soft',
+            compact && 'max-[480px]:sr-only',
+          )}
+        >
+          {t(model.noticeKey)}
+        </span>
       ) : null}
     </div>
   )

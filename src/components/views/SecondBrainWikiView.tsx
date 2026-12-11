@@ -67,8 +67,8 @@ export function SecondBrainWikiView({
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{t('wiki.title')}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t('wiki.subtitle')}</p>
+        <h1 className="text-2xl font-semibold text-ink">{t('wiki.title')}</h1>
+        <p className="mt-1 text-sm text-ink-soft">{t('wiki.subtitle')}</p>
       </div>
 
       {memory === null ? (
@@ -77,7 +77,7 @@ export function SecondBrainWikiView({
         <>
           <TelemetrySummary memory={memory} uiLocale={uiLocale} />
           <section className="flex flex-col gap-2">
-            <h2 className="text-lg font-semibold text-slate-900">{t('wiki.ledger.title')}</h2>
+            <h2 className="text-lg font-semibold text-ink">{t('wiki.ledger.title')}</h2>
             <LedgerTable
               entries={ledger}
               uiLocale={uiLocale}
@@ -86,7 +86,7 @@ export function SecondBrainWikiView({
             />
           </section>
           <section className="flex flex-col gap-2">
-            <h2 className="text-lg font-semibold text-slate-900">{t('wiki.collocations.title')}</h2>
+            <h2 className="text-lg font-semibold text-ink">{t('wiki.collocations.title')}</h2>
             <CollocationList entries={collocations} />
           </section>
         </>

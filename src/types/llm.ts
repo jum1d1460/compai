@@ -86,6 +86,7 @@ export interface Correction {
   readonly corrected: string
   readonly tier: CorrectionTier
   readonly explanation: string
+  readonly explanation_locale?: string
 }
 
 export interface NewErrorSuggestion {

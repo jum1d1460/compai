@@ -15,7 +15,12 @@ export function ConversationThread({ turns, sending }: ConversationThreadProps) 
   const { t } = useTranslation()
 
   if (turns.length === 0) {
-    return <EmptyState title={t('studio.emptyThread')} description={t('studio.subtitle')} />
+    return (
+    <EmptyState
+      title={t('studio.emptyThread')}
+      description={t('studio.emptyThreadHint')}
+    />
+  )
   }
 
   return (
@@ -26,19 +31,19 @@ export function ConversationThread({ turns, sending }: ConversationThreadProps) 
           aria-label={turn.role === 'learner' ? t('studio.composer.label') : t('studio.reply.label')}
           className={
             turn.role === 'learner'
-              ? 'self-end rounded-xl bg-slate-900 px-4 py-3 text-sm text-white'
-              : 'self-start rounded-xl bg-white px-4 py-3 text-sm text-slate-900 ring-1 ring-slate-200'
+              ? 'self-end rounded-xl bg-ink px-4 py-3 text-sm text-white'
+              : 'self-start rounded-xl bg-surface px-4 py-3 text-sm text-ink ring-1 ring-line'
           }
         >
           {turn.role === 'compa' ? (
-            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <p className="mb-1 text-xs font-semibold uppercase tracking-wide text-ink-soft">
               {t('studio.reply.label')}
             </p>
           ) : null}
           <p className="whitespace-pre-wrap">{turn.content}</p>
           {turn.corrections === undefined || turn.corrections.length === 0 ? null : (
             <div className="mt-3 flex flex-col gap-3">
-              <h3 className="text-sm font-semibold text-slate-800">
+              <h3 className="text-sm font-semibold text-ink">
                 {t('studio.corrections.title')}
               </h3>
               {TIERS.map((tier) => {
@@ -46,7 +51,7 @@ export function ConversationThread({ turns, sending }: ConversationThreadProps) 
                 if (items.length === 0) return null
                 return (
                   <div key={tier} className="flex flex-col gap-2">
-                    <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
                       {t(`studio.tier.${tier}`)}
                     </h4>
                     <ul className="flex flex-col gap-2">
@@ -64,7 +69,7 @@ export function ConversationThread({ turns, sending }: ConversationThreadProps) 
           )}
           {turn.role === 'compa' &&
           (turn.corrections === undefined || turn.corrections.length === 0) ? (
-            <p className="mt-2 text-xs text-emerald-700">{t('studio.corrections.empty')}</p>
+            <p className="mt-2 text-xs text-ok">{t('studio.corrections.empty')}</p>
           ) : null}
         </article>
       ))}

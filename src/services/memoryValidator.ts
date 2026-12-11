@@ -1,5 +1,6 @@
 import { createDefaultMemory } from '../config/defaultMemory'
 import { resolvePreset } from '../config/languagePresets'
+import { parseSessionDate } from './sessionCalendar'
 import {
   ERROR_CATEGORIES,
   SCHEMA_VERSION,
@@ -15,8 +16,11 @@ import {
   type LoadResult,
   type PedagogyConfig,
   type Register,
+  type SessionTurn,
   type Strictness,
+  type StudySession,
 } from '../types/memory'
+import type { Correction } from '../types/llm'
 
 export interface ParseResult {
   readonly value: unknown
@@ -114,6 +118,7 @@ function buildMemory(value: AnyObject, ctx: LoadContext, diagnostics: Diagnostic
     learner_profile: profile,
     error_ledger: triageLedger(value.error_ledger, diagnostics),
     collocations: triageCollocations(value.collocations, diagnostics),
+    sessions: triageSessions(value.sessions, diagnostics),
   }
 }
 
@@ -198,10 +203,149 @@ function triageCollocations(raw: unknown, diagnostics: Diagnostic[]): readonly C
   return kept
 }
 
+function triageSessions(raw: unknown, diagnostics: Diagnostic[]): readonly StudySession[] {
+  if (raw === undefined || raw === null) {
+    diagnostics.push(repaired('sessions'))
+    return []
+  }
+  if (!Array.isArray(raw)) {
+    diagnostics.push({ code: 'dropped_entries', field_path: 'sessions' })
+    return []
+  }
+
+  const seenIds = new Set<string>()
+  const seenDates = new Set<string>()
+  const kept: StudySession[] = []
+  let dropped = false
+
+  for (const item of raw) {
+    const session = objectOrNull(item)
+    if (session === null) {
+      dropped = true
+      continue
+    }
+    const id = session.id
+    const date = session.date
+    const rawTurns = session.turns
+    if (
+      !nonEmptyString(id) ||
+      !nonEmptyString(date) ||
+      parseSessionDate(date) === null ||
+      !Array.isArray(rawTurns) ||
+      seenIds.has(id) ||
+      seenDates.has(date)
+    ) {
+      dropped = true
+      continue
+    }
+
+    const turns = triageTurns(rawTurns)
+    if (turns.dropped) dropped = true
+    seenIds.add(id)
+    seenDates.add(date)
+    kept.push({ id, date, turns: turns.turns })
+  }
+
+  if (dropped) diagnostics.push({ code: 'dropped_entries', field_path: 'sessions' })
+  return kept
+}
+
+function triageTurns(raw: readonly unknown[]): {
+  readonly turns: readonly SessionTurn[]
+  readonly dropped: boolean
+} {
+  const seen = new Set<string>()
+  const kept: SessionTurn[] = []
+  let dropped = false
+
+  for (const item of raw) {
+    const turn = objectOrNull(item)
+    if (turn === null) {
+      dropped = true
+      continue
+    }
+    const id = turn.id
+    const role = turn.role
+    const content = turn.content
+    if (
+      !nonEmptyString(id) ||
+      !oneOf(SESSION_ROLES, role) ||
+      !nonEmptyString(content) ||
+      seen.has(id)
+    ) {
+      dropped = true
+      continue
+    }
+
+    seen.add(id)
+    if (role === 'learner') {
+      kept.push({ id, role, content })
+      continue
+    }
+
+    if (turn.corrections === undefined) {
+      kept.push({ id, role, content })
+      continue
+    }
+    if (!Array.isArray(turn.corrections)) {
+      dropped = true
+      kept.push({ id, role, content })
+      continue
+    }
+
+    const corrections = triageCorrections(turn.corrections)
+    if (corrections.dropped) dropped = true
+    kept.push({ id, role, content, corrections: corrections.corrections })
+  }
+
+  return { turns: kept, dropped }
+}
+
+function triageCorrections(raw: readonly unknown[]): {
+  readonly corrections: readonly Correction[]
+  readonly dropped: boolean
+} {
+  const kept: Correction[] = []
+  let dropped = false
+
+  for (const item of raw) {
+    const correction = objectOrNull(item)
+    if (correction === null) {
+      dropped = true
+      continue
+    }
+    const original = correction.original
+    const corrected = correction.corrected
+    const tier = correction.tier
+    const explanation = correction.explanation
+    const explanationLocale = correction.explanation_locale
+    if (
+      !nonEmptyString(original) ||
+      !nonEmptyString(corrected) ||
+      !oneOf(CORRECTION_TIERS, tier) ||
+      !nonEmptyString(explanation) ||
+      (explanationLocale !== undefined && !nonEmptyString(explanationLocale))
+    ) {
+      dropped = true
+      continue
+    }
+
+    kept.push(
+      explanationLocale === undefined
+        ? { original, corrected, tier, explanation }
+        : { original, corrected, tier, explanation, explanation_locale: explanationLocale },
+    )
+  }
+
+  return { corrections: kept, dropped }
+}
+
 const DIRECTIONS = ['ltr', 'rtl'] as const
 const REGISTERS = ['casual', 'neutral', 'formal'] as const
 const STRICTNESS = ['lenient', 'balanced', 'strict'] as const
 const LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2'] as const
+const SESSION_ROLES = ['learner', 'compa'] as const
+const CORRECTION_TIERS = ['grammar', 'naturalness', 'domain_precision'] as const
 const FOCUS_AREAS = [
   'pronunciation',
   'grammar',

@@ -63,6 +63,7 @@ export function serializeMemoryForDrive(memory: CompAIMemory): string {
     learner_profile: memory.learner_profile,
     error_ledger: memory.error_ledger,
     collocations: memory.collocations,
+    sessions: memory.sessions,
   })
 }
 

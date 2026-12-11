@@ -24,6 +24,7 @@ describe('createDefaultMemory', () => {
       learner_profile: { current_level: 'A2', target_level: 'B1', focus_areas: ['register_formality', 'grammar'] },
       error_ledger: [],
       collocations: [],
+      sessions: [],
     })
   })
 
@@ -48,6 +49,7 @@ describe('createDefaultMemory', () => {
     expect(Object.isFrozen(memory)).toBe(true)
     expect(Object.isFrozen(memory.language_config)).toBe(true)
     expect(Object.isFrozen(memory.learner_profile.focus_areas)).toBe(true)
+    expect(Object.isFrozen(memory.sessions)).toBe(true)
   })
 
   it.each([

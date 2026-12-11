@@ -17,11 +17,11 @@ export function CollocationList({ entries }: CollocationListProps) {
       {entries.map((entry) => (
         <li
           key={entry.id}
-          className="flex flex-col gap-1 rounded-lg bg-white p-3 text-sm ring-1 ring-slate-200 sm:flex-row sm:items-center sm:justify-between"
+          className="flex flex-col gap-1 rounded-lg bg-surface p-3 text-sm ring-1 ring-line sm:flex-row sm:items-center sm:justify-between"
         >
           <div>
-            <p className="font-medium text-slate-900">{entry.expression}</p>
-            <p className="text-slate-600">{entry.meaning}</p>
+            <p className="font-medium text-ink">{entry.expression}</p>
+            <p className="text-ink-soft">{entry.meaning}</p>
           </div>
           <Badge tone={entry.status}>{t(`wiki.collocations.status.${entry.status}`)}</Badge>
         </li>

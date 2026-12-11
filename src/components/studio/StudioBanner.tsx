@@ -55,7 +55,7 @@ export function StudioBanner({ notice, error, action, onRetry, onSettings }: Stu
   return (
     <div
       role="status"
-      className="flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between"
+      className="flex flex-col gap-2 rounded-lg border border-signal/30 bg-signal/10 p-3 text-sm text-signal sm:flex-row sm:items-center sm:justify-between"
     >
       <p>{notice === 'api-key-missing' ? t('studio.config.apiKeyMissing') : t('studio.config.incomplete')}</p>
       <Button variant="secondary" onClick={onSettings}>

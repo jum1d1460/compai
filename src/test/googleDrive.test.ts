@@ -58,7 +58,7 @@ const listResponse = (files: unknown[]): Response => jsonResponse({ files })
 const uploaded = (id = 'file-new'): Response =>
   jsonResponse({ id, modifiedTime: '2026-12-11T10:00:00.000Z' })
 
-const sixFieldMemory = (langCode = 'de-DE'): CompAIMemory =>
+const memoryRecord = (langCode = 'de-DE'): CompAIMemory =>
   JSON.parse(
     JSON.stringify({
       schema_version: 1,
@@ -71,11 +71,12 @@ const sixFieldMemory = (langCode = 'de-DE'): CompAIMemory =>
       learner_profile: { current_level: 'A1', target_level: 'A2', focus_areas: ['vocabulary'] },
       error_ledger: [],
       collocations: [],
+      sessions: [],
     }),
   ) as CompAIMemory
 
 const recordJson = (overrides: Record<string, unknown> = {}): string =>
-  JSON.stringify({ ...sixFieldMemory(), ...overrides })
+  JSON.stringify({ ...memoryRecord(), ...overrides })
 
 beforeEach(() => {
   localStorage.clear()
@@ -112,8 +113,8 @@ describe('memoryFileName', () => {
 })
 
 describe('serializeMemoryForDrive', () => {
-  it('emits exactly the six top-level fields', () => {
-    const memory = sixFieldMemory()
+  it('emits exactly the seven top-level fields', () => {
+    const memory = memoryRecord()
     const parsed = JSON.parse(serializeMemoryForDrive(memory)) as Record<string, unknown>
     expect(Object.keys(parsed).sort()).toEqual(
       [
@@ -123,13 +124,14 @@ describe('serializeMemoryForDrive', () => {
         'learner_profile',
         'error_ledger',
         'collocations',
+        'sessions',
       ].sort(),
     )
   })
 
   it('drops extra runtime keys and never serializes settings or sync state', () => {
     const poisoned = {
-      ...sixFieldMemory(),
+      ...memoryRecord(),
       apiKey: 'sk-secret',
       googleClientId: 'client-secret',
       syncStatus: 'saved',
@@ -140,7 +142,7 @@ describe('serializeMemoryForDrive', () => {
     expect(text).not.toContain('sk-secret')
     expect(text).not.toContain('client-secret')
     expect(text).not.toContain('syncStatus')
-    expect(Object.keys(JSON.parse(text) as Record<string, unknown>)).toHaveLength(6)
+    expect(Object.keys(JSON.parse(text) as Record<string, unknown>)).toHaveLength(7)
   })
 })
 
@@ -225,13 +227,13 @@ describe('download through loadMemory', () => {
   it.each([
     ['corrupt json', '{"schema_version":1,', 'invalid_json'],
     ['empty body', '', 'empty_file'],
-    ['future version', JSON.stringify({ ...sixFieldMemory(), schema_version: 99 }), 'unsupported_future_version'],
+    ['future version', JSON.stringify({ ...memoryRecord(), schema_version: 99 }), 'unsupported_future_version'],
     [
       'foreign language',
       JSON.stringify({
-        ...sixFieldMemory('fr-FR'),
+        ...memoryRecord('fr-FR'),
         language_config: {
-          ...sixFieldMemory('fr-FR').language_config,
+          ...memoryRecord('fr-FR').language_config,
           target_language: { code: 'fr-FR', label: 'Français', direction: 'ltr' },
         },
       }),
@@ -289,7 +291,7 @@ describe('creation', () => {
       name: 'compai_memory_de-DE.json',
       mimeType: 'application/json',
     })
-    expect(Object.keys(JSON.parse(media ?? '{}') as Record<string, unknown>)).toHaveLength(6)
+    expect(Object.keys(JSON.parse(media ?? '{}') as Record<string, unknown>)).toHaveLength(7)
   })
 
   it('adds the parent when a folder id is configured', async () => {
@@ -308,7 +310,7 @@ describe('update', () => {
   it('patches the existing file and never renames it', async () => {
     const calls = stubFetch(() => uploaded('file-1'))
 
-    const result = await saveMemoryFile('token', 'file-1', sixFieldMemory(), deps())
+    const result = await saveMemoryFile('token', 'file-1', memoryRecord(), deps())
 
     expect(result.ok).toBe(true)
     expect(calls).toHaveLength(1)
@@ -322,7 +324,7 @@ describe('update', () => {
 
   it('rejects an empty file id before any request', async () => {
     const calls = stubFetch(() => uploaded())
-    await expect(saveMemoryFile('token', '', sixFieldMemory(), deps())).rejects.toThrow(
+    await expect(saveMemoryFile('token', '', memoryRecord(), deps())).rejects.toThrow(
       /invalid_file_id/,
     )
     expect(calls).toHaveLength(0)
@@ -331,7 +333,7 @@ describe('update', () => {
   it('does not fall back to create on 404', async () => {
     const calls = stubFetch(() => textResponse('missing', 404))
 
-    const result = await saveMemoryFile('token', 'gone', sixFieldMemory(), deps())
+    const result = await saveMemoryFile('token', 'gone', memoryRecord(), deps())
 
     expect(result.ok).toBe(false)
     if (result.ok) return
@@ -369,7 +371,7 @@ describe('error mapping', () => {
 
   it('maps 429 to QUOTA_OR_RATE_429', async () => {
     stubFetch(() => textResponse('slow down', 429))
-    const result = await saveMemoryFile('token', 'file-1', sixFieldMemory(), deps())
+    const result = await saveMemoryFile('token', 'file-1', memoryRecord(), deps())
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.error.code).toBe('QUOTA_OR_RATE_429')
@@ -381,7 +383,7 @@ describe('error mapping', () => {
       throw new TypeError('failed to fetch')
     })
 
-    const result = await saveMemoryFile('token', 'file-1', sixFieldMemory(), deps())
+    const result = await saveMemoryFile('token', 'file-1', memoryRecord(), deps())
 
     expect(result.ok).toBe(false)
     if (result.ok) return
@@ -391,7 +393,7 @@ describe('error mapping', () => {
 
   it.each([403, 404, 500])('maps %i to DRIVE_API_ERROR with the status', async (status) => {
     stubFetch(() => textResponse('boom', status))
-    const result = await saveMemoryFile('token', 'file-1', sixFieldMemory(), deps())
+    const result = await saveMemoryFile('token', 'file-1', memoryRecord(), deps())
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.error.code).toBe('DRIVE_API_ERROR')
@@ -400,7 +402,7 @@ describe('error mapping', () => {
 
   it('maps a malformed success body to DRIVE_API_ERROR', async () => {
     stubFetch(() => textResponse('not json', 200))
-    const result = await saveMemoryFile('token', 'file-1', sixFieldMemory(), deps())
+    const result = await saveMemoryFile('token', 'file-1', memoryRecord(), deps())
     expect(result.ok).toBe(false)
     if (result.ok) return
     expect(result.error.code).toBe('DRIVE_API_ERROR')
@@ -425,7 +427,7 @@ describe('error hygiene', () => {
     const result: DriveResult<unknown> = await saveMemoryFile(
       'token-abc',
       'file-1',
-      sixFieldMemory(),
+      memoryRecord(),
       deps(),
     )
 

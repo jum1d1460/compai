@@ -7,9 +7,9 @@ export interface StatusAnnouncerProps {
 }
 
 const TONES = {
-  info: 'text-slate-600',
-  success: 'text-emerald-700',
-  error: 'text-red-700',
+  info: 'text-ink-soft',
+  success: 'text-ok',
+  error: 'text-danger',
 } as const
 
 export function StatusAnnouncer({ message, tone = 'info', className }: StatusAnnouncerProps) {

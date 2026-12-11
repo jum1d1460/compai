@@ -12,13 +12,13 @@ export function EmptyState({ title, description, children, className }: EmptySta
   return (
     <div
       className={cn(
-        'rounded-xl border border-dashed border-slate-300 bg-white/60 p-6 text-center',
+        'rounded-xl border border-dashed border-line bg-surface/70 p-6 text-center',
         className,
       )}
     >
-      <p className="text-sm font-semibold text-slate-800">{title}</p>
+      <p className="text-balance text-sm font-semibold text-ink">{title}</p>
       {description === undefined ? null : (
-        <p className="mt-1 text-sm text-slate-600">{description}</p>
+        <p className="mt-1 text-pretty text-sm text-ink-soft">{description}</p>
       )}
       {children === undefined ? null : <div className="mt-3">{children}</div>}
     </div>

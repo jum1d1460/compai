@@ -1,32 +1,44 @@
-# React + TypeScript + Vite
+# CompAI
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+CompAI is a zero-backend language practice SPA. It opens on today's writing session, keeps a per-language Second Brain in your own Google Drive, and renders corrections in three tiers: grammar, naturalness, and domain precision.
 
-Currently, two official plugins are available:
+## Quick start
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+pnpm install
+pnpm dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Open the printed local URL, choose the language you are practising in the header, and write the first message. The composer is focused on load.
+
+`pnpm` is the only supported package manager.
+
+## Configuration
+
+- **Model endpoint**: any OpenAI-compatible `/v1/chat/completions` server. See [docs/llm-setup.md](docs/llm-setup.md).
+- **Google Drive**: optional. Without it the app works in local mode; with it, each target language is stored as `compai_memory_<lang>.json`. See [docs/google-drive-setup.md](docs/google-drive-setup.md).
+- **Environment defaults**: copy `.env.example` to `.env` and fill in `VITE_LLM_BASE_URL`, `VITE_LLM_MODEL`, `VITE_LLM_API_KEY`, and `VITE_GOOGLE_CLIENT_ID`. A key entered in Settings overrides the environment value for the current page.
+
+## Navigation
+
+The header always shows the CompAI mark, the target-language picker, the Drive status pill, and the menu button. Navigation lives behind the menu:
+
+- **Today's Session** — write, get corrections, and review any past day from the calendar.
+- **Voice Bridge** — copy a portable prompt for a real-time voice tool and debrief the session.
+- **Second Brain & Anki** — review errors, collocations, progress, and Anki exports.
+- **Settings** — model endpoint, Google Client ID, and connection test.
+
+The footer links to this quick start, the Drive guide, the model guide, and the repository.
+
+## Scripts
+
+```bash
+pnpm test:run     # unit and component tests
+pnpm tsc --noEmit # type check
+pnpm oxlint       # lint
+pnpm build        # type check + production build
+```
+
+## Privacy
+
+The API key and the Drive token stay in memory for the current page. Learner text is sent only to the model endpoint you configure. With Drive connected, the per-language record (including session transcripts) lives in the Google Drive file that CompAI created.

@@ -24,6 +24,7 @@ const record = (overrides: Record<string, unknown> = {}): Record<string, unknown
   learner_profile: { current_level: 'A2', target_level: 'B1', focus_areas: ['grammar'] },
   error_ledger: [],
   collocations: [],
+  sessions: [],
   ...overrides,
 })
 
@@ -59,8 +60,8 @@ describe('spec conflict pins', () => {
     expect(memory.language_config.target_language.direction).toBe('ltr')
   })
 
-  it('keeps the six-field shape after a load', () => {
+  it('keeps the seven-field shape after a load', () => {
     const result = loadMemory(JSON.stringify(record()), ctx)
-    expect(Object.keys(result.memory as CompAIMemory)).toHaveLength(6)
+    expect(Object.keys(result.memory as CompAIMemory)).toHaveLength(7)
   })
 })

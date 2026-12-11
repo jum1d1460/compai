@@ -6,13 +6,13 @@ import { createI18n } from '../config/i18n'
 
 function Probe() {
   const { t } = useTranslation()
-  return <p>{t('nav.studio')}</p>
+  return <p>{t('nav.today')}</p>
 }
 
 describe('i18n provider', () => {
   it('provides a fresh instance to react-i18next hooks', async () => {
     const i18n = createI18n({ lng: 'es' })
-    const spanish = i18n.t('nav.studio')
+    const spanish = i18n.t('nav.today')
     render(
       <I18nextProvider i18n={i18n}>
         <Probe />
@@ -20,7 +20,7 @@ describe('i18n provider', () => {
     )
     expect(screen.getByText(spanish)).toBeInTheDocument()
     await i18n.changeLanguage('en')
-    const english = i18n.t('nav.studio')
+    const english = i18n.t('nav.today')
     expect(english).not.toBe(spanish)
     expect(screen.getByText(english)).toBeInTheDocument()
   })

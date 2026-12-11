@@ -1,0 +1,166 @@
+import { useRef, useState } from 'react'
+import { render, screen, waitFor, within } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { I18nextProvider } from 'react-i18next'
+import { describe, expect, it } from 'vitest'
+import { MobileNavDrawer } from '../../components/layout/MobileNavDrawer'
+import { createI18n } from '../../config/i18n'
+import type { UILocale } from '../../types/memory'
+import type { ViewId } from '../../types/ui'
+
+interface HarnessProps {
+  readonly initialOpen?: boolean
+  readonly initialView?: ViewId
+  readonly initialLocale?: UILocale
+}
+
+function Harness({ initialOpen = false, initialView = 'today', initialLocale = 'en' }: HarnessProps) {
+  const triggerRef = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(initialOpen)
+  const [view, setView] = useState<ViewId>(initialView)
+  const [locale, setLocale] = useState<UILocale>(initialLocale)
+  const [i18n] = useState(() => createI18n({ lng: initialLocale }))
+
+  const changeLocale = (next: UILocale): void => {
+    setLocale(next)
+    void i18n.changeLanguage(next)
+  }
+
+  return (
+    <I18nextProvider i18n={i18n}>
+      <main inert={open}>
+        <p>background</p>
+      </main>
+      <footer inert={open}>footer</footer>
+      <button
+        ref={triggerRef}
+        type="button"
+        aria-label="trigger"
+        aria-expanded={open}
+        onClick={() => setOpen(true)}
+      >
+        trigger
+      </button>
+      <MobileNavDrawer
+        open={open}
+        view={view}
+        onViewChange={(next) => {
+          setView(next)
+          setOpen(false)
+        }}
+        onClose={() => setOpen(false)}
+        uiLocale={locale}
+        onUiLocaleChange={changeLocale}
+        triggerRef={triggerRef}
+      />
+      <output data-testid="view">{view}</output>
+    </I18nextProvider>
+  )
+}
+
+describe('MobileNavDrawer', () => {
+  it('is closed by default and exposes no navigation list', () => {
+    render(<Harness />)
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.queryByText('Today’s Session')).toBeNull()
+  })
+
+  it('opens into a named dialog, moves focus, and exposes the expanded trigger', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'trigger' }))
+
+    const dialog = screen.getByRole('dialog', { name: 'Go to' })
+    expect(dialog).toHaveAttribute('aria-modal', 'true')
+    await waitFor(() => {
+      expect(within(dialog).getByRole('button', { name: 'Today’s Session' })).toHaveFocus()
+    })
+    expect(screen.getByRole('button', { name: 'trigger' })).toHaveAttribute(
+      'aria-expanded',
+      'true',
+    )
+    expect(screen.getByText('background').closest('main')).toHaveAttribute('inert')
+  })
+
+  it('contains four destinations plus a separate interface-language selector', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'trigger' }))
+    const dialog = screen.getByRole('dialog')
+
+    for (const name of ['Today’s Session', 'Voice Bridge', 'Second Brain & Anki', 'Settings']) {
+      expect(within(dialog).getByRole('button', { name })).toBeInTheDocument()
+    }
+    expect(within(dialog).getByLabelText('Interface language')).toBeInTheDocument()
+    expect(within(dialog).getByRole('option', { name: 'Spanish' })).toBeInTheDocument()
+    expect(within(dialog).getByRole('option', { name: 'English' })).toBeInTheDocument()
+  })
+
+  it('closes on Escape and returns focus to the trigger', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'trigger' }))
+    await user.keyboard('{Escape}')
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('button', { name: 'trigger' })).toHaveFocus()
+  })
+
+  it('closes on an outside click without changing the destination', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'trigger' }))
+    const backdrop = document.querySelector('[data-drawer-backdrop]')
+    expect(backdrop).not.toBeNull()
+    await user.click(backdrop as HTMLElement)
+
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByTestId('view')).toHaveTextContent('today')
+    expect(screen.getByRole('button', { name: 'trigger' })).toHaveFocus()
+  })
+
+  it('chooses a destination, marks it current, closes, and returns focus', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'trigger' }))
+    await user.click(screen.getByRole('button', { name: 'Voice Bridge' }))
+
+    expect(screen.getByTestId('view')).toHaveTextContent('voice')
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.getByRole('button', { name: 'trigger' })).toHaveFocus()
+
+    await user.click(screen.getByRole('button', { name: 'trigger' }))
+    expect(screen.getByRole('button', { name: 'Voice Bridge' })).toHaveAttribute(
+      'aria-current',
+      'page',
+    )
+  })
+
+  it('keeps the drawer open when the interface language changes and retains focus', async () => {
+    const user = userEvent.setup()
+    render(<Harness initialLocale="en" />)
+    await user.click(screen.getByRole('button', { name: 'trigger' }))
+    const selector = screen.getByLabelText('Interface language')
+
+    await user.selectOptions(selector, 'es')
+
+    expect(screen.getByRole('dialog')).toBeInTheDocument()
+    expect(selector).toHaveFocus()
+    expect(screen.getByRole('button', { name: 'Sesión de hoy' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Idioma de la interfaz')).toBeInTheDocument()
+  })
+
+  it('traps Tab inside the drawer and the trigger', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'trigger' }))
+    const dialog = screen.getByRole('dialog')
+    const trigger = screen.getByRole('button', { name: 'trigger' })
+
+    for (let index = 0; index < 12; index += 1) {
+      await user.tab()
+      const active = document.activeElement as HTMLElement | null
+      expect(active === trigger || dialog.contains(active)).toBe(true)
+    }
+  })
+})

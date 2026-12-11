@@ -52,9 +52,9 @@ export function AnkiExportPanel({
   }
 
   return (
-    <section className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
-      <h2 className="text-lg font-semibold text-slate-900">{t('wiki.export.title')}</h2>
-      <p className="mt-1 text-sm text-slate-600">{t('wiki.export.description')}</p>
+    <section className="rounded-xl bg-surface p-4 ring-1 ring-line">
+      <h2 className="text-lg font-semibold text-ink">{t('wiki.export.title')}</h2>
+      <p className="mt-1 text-sm text-ink-soft">{t('wiki.export.description')}</p>
       <div className="mt-3 grid gap-3 sm:grid-cols-2">
         <Select
           label={t('wiki.export.scope')}
@@ -80,7 +80,7 @@ export function AnkiExportPanel({
         <Button onClick={() => void handleDownload()} disabled={!canDownload} loading={status === 'downloading'}>
           {status === 'downloading' ? t('wiki.export.downloading') : t('wiki.export.download')}
         </Button>
-        <span className="text-sm text-slate-500">
+        <span className="text-sm text-ink-soft">
           {t('wiki.export.cardCount', {
             count: cardCount,
             formattedCount: formatNumber(cardCount, uiLocale) ?? String(cardCount),
@@ -88,7 +88,7 @@ export function AnkiExportPanel({
         </span>
       </div>
       {!canDownload && status !== 'downloading' ? (
-        <p className="mt-2 text-sm text-slate-500">{t('wiki.export.empty')}</p>
+        <p className="mt-2 text-sm text-ink-soft">{t('wiki.export.empty')}</p>
       ) : null}
       {status === 'success' ? (
         <StatusAnnouncer

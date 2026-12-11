@@ -31,6 +31,7 @@ const fixture: CompAIMemory = {
   learner_profile: { current_level: 'A2', target_level: 'B1', focus_areas: ['grammar'] },
   error_ledger: [],
   collocations: [],
+  sessions: [],
 }
 
 describe('memory types', () => {
@@ -50,8 +51,8 @@ describe('memory types', () => {
     expect(SCHEMA_VERSION).toBe(1)
   })
 
-  it('keeps exactly six top-level fields', () => {
-    expect(Object.keys(fixture)).toHaveLength(6)
+  it('keeps exactly seven top-level fields', () => {
+    expect(Object.keys(fixture)).toHaveLength(7)
   })
 
   it('types the record and its collections as readonly', () => {

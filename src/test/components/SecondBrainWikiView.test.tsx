@@ -68,6 +68,7 @@ describe('SecondBrainWikiView', () => {
         'learner_profile',
         'error_ledger',
         'collocations',
+        'sessions',
       ].sort(),
     )
   })

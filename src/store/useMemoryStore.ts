@@ -3,6 +3,7 @@ import type { StoreApi, UseBoundStore } from 'zustand'
 import { createDefaultMemory, DEFAULT_NATIVE_LANGUAGE } from '../config/defaultMemory'
 import { resolvePreset } from '../config/languagePresets'
 import { loadMemory } from '../services/memoryValidator'
+import { parseSessionDate } from '../services/sessionCalendar'
 import { FALLBACK_LOCALE } from '../services/uiLocale'
 import { findOrCreateMemoryFile, saveMemoryFile } from '../services/googleDrive'
 import { createLocalStorageCache, type MemoryCachePort } from './memoryCache'
@@ -19,7 +20,10 @@ import type {
   LoadResult,
   MemoryOrigin,
   Register,
+  SessionTurn,
+  SessionTurnInput,
   Strictness,
+  StudySession,
 } from '../types/memory'
 import type {
   CollocationSuggestion,
@@ -93,6 +97,7 @@ export interface MemoryStoreActions {
     options?: { readonly force?: boolean },
   ): Promise<void>
   applyTurnUpdates(updates: MemoryUpdates): void
+  appendSessionTurns(date: string, turns: readonly SessionTurnInput[]): void
   updatePedagogyConfig(patch: PedagogyConfigPatch): Promise<void>
   setErrorStatus(id: string, status: ErrorStatus): void
   removeError(id: string): void
@@ -113,6 +118,29 @@ interface PendingSnapshot {
 }
 
 export const DEFAULT_DEBOUNCE_MS = 1_500
+
+function createSessionId(): string {
+  const cryptoApi = globalThis.crypto as { randomUUID?: () => string } | undefined
+  if (typeof cryptoApi?.randomUUID === 'function') return `ses_${cryptoApi.randomUUID()}`
+  return `ses_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`
+}
+
+function isStorableTurn(turn: SessionTurnInput): boolean {
+  return (
+    typeof turn.id === 'string' &&
+    turn.id.trim() !== '' &&
+    (turn.role === 'learner' || turn.role === 'compa') &&
+    typeof turn.content === 'string' &&
+    turn.content.trim() !== ''
+  )
+}
+
+function toStoredTurn(turn: SessionTurnInput): SessionTurn {
+  if (turn.role === 'learner' || turn.corrections === undefined) {
+    return { id: turn.id, role: turn.role, content: turn.content }
+  }
+  return { id: turn.id, role: turn.role, content: turn.content, corrections: turn.corrections }
+}
 
 const REGISTERS: readonly Register[] = ['casual', 'neutral', 'formal']
 const STRICTNESS: readonly Strictness[] = ['lenient', 'balanced', 'strict']
@@ -562,6 +590,40 @@ export function createMemoryStore(
       commit(next)
     }
 
+    const appendSessionTurns: MemoryStoreActions['appendSessionTurns'] = (date, turns) => {
+      const memory = get().memory
+      if (memory === null) return
+      if (parseSessionDate(date) === null) return
+
+      const valid = turns.filter(isStorableTurn)
+      if (valid.length === 0) return
+
+      const existing = memory.sessions.find((session) => session.date === date)
+      const taken = new Set(existing?.turns.map((turn) => turn.id) ?? [])
+      const additions: SessionTurn[] = []
+      for (const turn of valid) {
+        if (taken.has(turn.id)) continue
+        taken.add(turn.id)
+        additions.push(toStoredTurn(turn))
+      }
+      if (additions.length === 0) return
+
+      const target: StudySession =
+        existing ?? { id: createSessionId(), date, turns: [] }
+      const nextSession: StudySession = {
+        ...target,
+        turns: [...target.turns, ...additions],
+      }
+      const sessions: readonly StudySession[] =
+        existing === undefined
+          ? [...memory.sessions, nextSession]
+          : memory.sessions.map((session) =>
+              session.date === date ? nextSession : session,
+            )
+
+      commit({ ...memory, sessions })
+    }
+
     const updatePedagogyConfig: MemoryStoreActions['updatePedagogyConfig'] = async (patch) => {
       assertPatch(patch)
       const memory = get().memory
@@ -706,6 +768,7 @@ export function createMemoryStore(
       ...initialState,
       loadLanguageMemory,
       applyTurnUpdates,
+      appendSessionTurns,
       updatePedagogyConfig,
       setErrorStatus,
       removeError,

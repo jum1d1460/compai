@@ -23,10 +23,10 @@ export function LedgerTable({ entries, uiLocale, onSetStatus, onDelete }: Ledger
   }
 
   return (
-    <div className="overflow-x-auto rounded-xl bg-white ring-1 ring-slate-200">
+    <div className="overflow-x-auto rounded-xl bg-surface ring-1 ring-line">
       <table className="min-w-full text-left text-sm">
         <caption className="sr-only">{t('wiki.ledger.title')}</caption>
-        <thead className="bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+        <thead className="bg-paper text-xs uppercase tracking-wide text-ink-soft">
           <tr>
             <th scope="col" className="px-3 py-2">{t('studio.corrections.original')}</th>
             <th scope="col" className="px-3 py-2">{t('studio.corrections.corrected')}</th>
@@ -38,9 +38,9 @@ export function LedgerTable({ entries, uiLocale, onSetStatus, onDelete }: Ledger
         </thead>
         <tbody>
           {entries.map((entry) => (
-            <tr key={entry.id} className="border-t border-slate-100 align-top">
-              <td className="px-3 py-2 font-medium text-slate-900">{entry.pattern}</td>
-              <td className="px-3 py-2 text-emerald-800">{entry.correction}</td>
+            <tr key={entry.id} className="border-t border-line align-top">
+              <td className="px-3 py-2 font-medium text-ink">{entry.pattern}</td>
+              <td className="px-3 py-2 text-ok">{entry.correction}</td>
               <td className="px-3 py-2">
                 <Badge tone="grammar">{t(`category.${entry.category}`)}</Badge>
               </td>
@@ -51,7 +51,7 @@ export function LedgerTable({ entries, uiLocale, onSetStatus, onDelete }: Ledger
                     formattedCount: formatNumber(entry.occurrences, uiLocale) ?? String(entry.occurrences),
                   })}
                 </div>
-                <div className="text-xs text-slate-500">
+                <div className="text-xs text-ink-soft">
                   {t('wiki.ledger.lastSeen', {
                     date: formatDate(entry.last_seen, uiLocale) ?? t('common.unknownDate'),
                   })}

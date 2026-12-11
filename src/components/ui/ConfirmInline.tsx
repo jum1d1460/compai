@@ -56,7 +56,7 @@ export function ConfirmInline({
       aria-label={question}
       onKeyDown={onKeyDown}
       className={cn(
-        'flex flex-col gap-3 rounded-lg border border-slate-300 bg-white p-3 text-sm text-slate-800 shadow-sm',
+        'flex flex-col gap-3 rounded-lg border border-line bg-surface p-3 text-sm text-ink shadow-sm',
         className,
       )}
     >

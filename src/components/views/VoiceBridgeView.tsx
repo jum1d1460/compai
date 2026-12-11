@@ -67,9 +67,9 @@ export function VoiceBridgeView({
 
   if (memory === null) {
     return (
-      <section className="rounded-xl bg-white p-4 shadow-sm ring-1 ring-slate-200 sm:p-6">
-        <h1 className="text-2xl font-semibold text-slate-900">{t('voice.title')}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t('voice.subtitle')}</p>
+      <section className="rounded-xl bg-surface p-4 shadow-sm ring-1 ring-line sm:p-6">
+        <h1 className="text-2xl font-semibold text-ink">{t('voice.title')}</h1>
+        <p className="mt-1 text-sm text-ink-soft">{t('voice.subtitle')}</p>
         <EmptyState className="mt-6" title={t('voice.status.noMemory')} />
       </section>
     )
@@ -78,8 +78,8 @@ export function VoiceBridgeView({
   return (
     <section className="flex flex-col gap-4">
       <div>
-        <h1 className="text-2xl font-semibold text-slate-900">{t('voice.title')}</h1>
-        <p className="mt-1 text-sm text-slate-600">{t('voice.subtitle')}</p>
+        <h1 className="text-2xl font-semibold text-ink">{t('voice.title')}</h1>
+        <p className="mt-1 text-sm text-ink-soft">{t('voice.subtitle')}</p>
       </div>
       <PromptPreview
         prompt={prompt}

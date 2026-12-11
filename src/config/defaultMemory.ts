@@ -14,7 +14,7 @@ export const DEFAULT_NATIVE_LANGUAGE: LanguageRef = Object.freeze({
   direction: 'ltr',
 })
 
-type Freezable = { readonly [key: string]: unknown }
+type Freezable = { [key: string]: unknown }
 
 function deepFreeze<T>(value: T): T {
   if (Array.isArray(value)) {
@@ -23,7 +23,7 @@ function deepFreeze<T>(value: T): T {
   if (value !== null && typeof value === 'object') {
     const record = value as Freezable
     for (const key of Object.keys(record)) {
-      deepFreeze(record[key])
+      record[key] = deepFreeze(record[key])
     }
     return Object.freeze(record) as T
   }
@@ -65,6 +65,7 @@ export function createDefaultMemory(
     },
     error_ledger: [],
     collocations: [],
+    sessions: [],
   }
 
   return {

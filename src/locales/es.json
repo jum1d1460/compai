@@ -21,11 +21,19 @@
     "en": "Inglés"
   },
   "nav": {
-    "label": "Vistas",
-    "studio": "Estudio escrito",
+    "label": "Navegación principal",
     "voice": "Puente de voz",
-    "wiki": "Segundo cerebro",
-    "settings": "Ajustes"
+    "wiki": "Segundo cerebro y Anki",
+    "settings": "Ajustes",
+    "menu": {
+      "open": "Abrir menú",
+      "close": "Cerrar menú"
+    },
+    "drawer": {
+      "title": "Ir a",
+      "language": "Idioma de la interfaz"
+    },
+    "today": "Sesión de hoy"
   },
   "topbar": {
     "targetLanguage": {
@@ -43,7 +51,8 @@
       "connecting": "Conectando…",
       "settingsRequired": "Añade tu Google Client ID en Ajustes para conectar Drive.",
       "openSettings": "Abrir Ajustes",
-      "lastSynced": "Última sincronización: {{date}}"
+      "lastSynced": "Última sincronización: {{date}}",
+      "statusAria": "Estado de Drive: {{status}}"
     }
   },
   "register": {
@@ -73,7 +82,11 @@
       "register": "Registro",
       "domain": "Dominio",
       "domainPlaceholder": "Ej. ingeniería de software",
-      "strictness": "Exigencia"
+      "strictness": "Exigencia",
+      "show": "Ajustar pedagogía",
+      "hide": "Ocultar pedagogía",
+      "summary": "{{register}} · {{domain}} · {{strictness}}",
+      "noDomain": "Sin dominio"
     },
     "composer": {
       "label": "Tu mensaje",
@@ -108,7 +121,8 @@
       "retry": "Reintentar",
       "openSettings": "Abrir Ajustes",
       "configRejected": "El endpoint rechazó la solicitud. Revisa el modelo y la URL."
-    }
+    },
+    "emptyThreadHint": "Lo que escribas y las correcciones aparecerán aquí."
   },
   "voice": {
     "title": "Puente de voz",
@@ -289,7 +303,8 @@
     "copyPrompt": "Copiar prompt de voz",
     "close": "Cerrar",
     "confirmDelete": "Confirmar eliminación",
-    "tabPanel": "Contenido de la vista"
+    "tabPanel": "Contenido de la vista",
+    "skipToContent": "Saltar al contenido"
   },
   "llm": {
     "errors": {
@@ -329,6 +344,48 @@
     },
     "error": {
       "unknown": "Ocurrió un error inesperado."
+    }
+  },
+  "footer": {
+    "label": "Documentación",
+    "links": {
+      "quickStart": "Guía rápida",
+      "driveSetup": "Configuración de Google Drive",
+      "llmSetup": "Configuración del modelo",
+      "repository": "Repositorio"
+    },
+    "opensInNewTab": "{{label}} (se abre en una pestaña nueva)"
+  },
+  "calendar": {
+    "label": "Calendario de práctica",
+    "weekLabel": "Esta semana",
+    "monthView": "Vista mensual",
+    "today": "Hoy",
+    "expand": "Ver mes",
+    "collapse": "Ocultar mes",
+    "previousMonth": "Mes anterior",
+    "nextMonth": "Mes siguiente",
+    "activity": "Con práctica",
+    "noActivity": "Sin práctica",
+    "dayLabel": "{{date}}, {{status}}",
+    "dayLabelToday": "{{date}}, hoy, {{status}}",
+    "backToToday": "Volver a hoy",
+    "reviewTitle": "Revisando {{date}}",
+    "empty": {
+      "title": "Sin práctica el {{date}}",
+      "description": "No hay nada guardado para este día. Elige otro o vuelve a hoy."
+    },
+    "announce": {
+      "review": "Mostrando la sesión del {{date}}.",
+      "today": "De vuelta a la sesión de hoy."
+    }
+  },
+  "today": {
+    "title": "Sesión de hoy",
+    "reviewSubtitle": "Repaso de solo lectura. Nada de lo que veas aquí cambia tu historial.",
+    "reviewBadge": "Solo lectura",
+    "status": {
+      "noMemory": "Cargando la sesión de este idioma…"
     }
   }
 }

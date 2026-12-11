@@ -1,3 +1,5 @@
+import type { Correction } from './llm'
+
 export const SCHEMA_VERSION = 1
 
 export type UILocale = 'es' | 'en'
@@ -66,6 +68,23 @@ export interface CollocationEntry {
   readonly status: CollocationStatus
 }
 
+export type SessionRole = 'learner' | 'compa'
+
+export interface SessionTurn {
+  readonly id: string
+  readonly role: SessionRole
+  readonly content: string
+  readonly corrections?: readonly Correction[]
+}
+
+export type SessionTurnInput = SessionTurn
+
+export interface StudySession {
+  readonly id: string
+  readonly date: string
+  readonly turns: readonly SessionTurn[]
+}
+
 export interface CompAIMemory {
   readonly schema_version: number
   readonly language_config: LanguageConfig
@@ -73,6 +92,7 @@ export interface CompAIMemory {
   readonly learner_profile: LearnerProfile
   readonly error_ledger: readonly ErrorLedgerEntry[]
   readonly collocations: readonly CollocationEntry[]
+  readonly sessions: readonly StudySession[]
 }
 
 export type ReasonCode =

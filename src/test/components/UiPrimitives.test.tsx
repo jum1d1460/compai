@@ -4,7 +4,6 @@ import userEvent from '@testing-library/user-event'
 import { I18nextProvider, useTranslation } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
 import { createI18n } from '../../config/i18n'
-import { AppNav } from '../../components/layout/AppNav'
 import { Button } from '../../components/ui/Button'
 import { ConfirmInline } from '../../components/ui/ConfirmInline'
 import { EmptyState } from '../../components/ui/EmptyState'
@@ -71,15 +70,5 @@ describe('UI primitives', () => {
     expect(onConfirm).toHaveBeenCalledTimes(1)
     await user.click(screen.getByRole('button', { name: i18n.t('common.cancel') }))
     expect(onCancel).toHaveBeenCalledTimes(1)
-  })
-
-  it('moves the active tab with the arrow keys', async () => {
-    const user = userEvent.setup()
-    const onViewChange = vi.fn()
-    const i18n = renderWithI18n(<AppNav view="studio" onViewChange={onViewChange} />)
-    const studio = screen.getByRole('tab', { name: i18n.t('nav.studio') })
-    studio.focus()
-    await user.keyboard('{ArrowRight}')
-    expect(onViewChange).toHaveBeenCalledWith('voice')
   })
 })

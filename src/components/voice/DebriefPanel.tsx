@@ -36,9 +36,9 @@ export function DebriefPanel({ controller, onOpenSettings }: DebriefPanelProps) 
   const count = transcript.length
 
   return (
-    <section className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
-      <h2 className="text-lg font-semibold text-slate-900">{t('voice.debrief.title')}</h2>
-      <p className="mt-1 text-sm text-slate-600">{t('voice.debrief.description')}</p>
+    <section className="rounded-xl bg-surface p-4 ring-1 ring-line">
+      <h2 className="text-lg font-semibold text-ink">{t('voice.debrief.title')}</h2>
+      <p className="mt-1 text-sm text-ink-soft">{t('voice.debrief.description')}</p>
       <div className="mt-3 flex flex-col gap-2">
         <TextArea
           label={t('voice.debrief.title')}
@@ -48,7 +48,7 @@ export function DebriefPanel({ controller, onOpenSettings }: DebriefPanelProps) 
           disabled={analyzing}
         />
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-ink-soft">
             {t('voice.debrief.characterCount', { count })}
           </p>
           <Button
@@ -65,12 +65,12 @@ export function DebriefPanel({ controller, onOpenSettings }: DebriefPanelProps) 
           <StatusAnnouncer message={t('voice.debrief.longWarning')} tone="error" />
         ) : null}
         {transcript.trim() === '' && !analyzing ? (
-          <p className="text-xs text-slate-500">{t('voice.debrief.emptyTranscript')}</p>
+          <p className="text-xs text-ink-soft">{t('voice.debrief.emptyTranscript')}</p>
         ) : null}
       </div>
 
       {notice === 'config-incomplete' || notice === 'api-key-missing' ? (
-        <div className="mt-3 flex flex-col gap-2 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900 sm:flex-row sm:items-center sm:justify-between">
+        <div className="mt-3 flex flex-col gap-2 rounded-lg border border-signal/30 bg-signal/10 p-3 text-sm text-signal sm:flex-row sm:items-center sm:justify-between">
           <p>
             {notice === 'api-key-missing'
               ? t('studio.config.apiKeyMissing')
@@ -117,25 +117,25 @@ export function DebriefPanel({ controller, onOpenSettings }: DebriefPanelProps) 
 
       {state.status === 'preview' ? (
         <div className="mt-4 flex flex-col gap-3">
-          <h3 className="text-sm font-semibold text-slate-900">{t('voice.debrief.previewTitle')}</h3>
+          <h3 className="text-sm font-semibold text-ink">{t('voice.debrief.previewTitle')}</h3>
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
               {t('voice.debrief.errors')}
             </h4>
             {state.updates.new_errors.length === 0 ? (
-              <p className="text-sm text-slate-500">{t('voice.debrief.noSuggestions')}</p>
+              <p className="text-sm text-ink-soft">{t('voice.debrief.noSuggestions')}</p>
             ) : (
               <ul className="mt-1 flex flex-col gap-2">
                 {state.updates.new_errors.map((error, index) => (
                   <li
                     key={`${error.pattern}-${index}`}
-                    className="rounded-lg border border-slate-200 p-2 text-sm"
+                    className="rounded-lg border border-line p-2 text-sm"
                   >
                     <Badge tone="grammar">{t(`category.${error.category}`)}</Badge>
-                    <p className="mt-1 text-slate-900">
-                      <span className="line-through decoration-red-400">{error.pattern}</span>
+                    <p className="mt-1 text-ink">
+                      <span className="line-through decoration-danger/50">{error.pattern}</span>
                       {' → '}
-                      <span className="text-emerald-800">{error.correction}</span>
+                      <span className="text-ok">{error.correction}</span>
                     </p>
                   </li>
                 ))}
@@ -143,20 +143,20 @@ export function DebriefPanel({ controller, onOpenSettings }: DebriefPanelProps) 
             )}
           </div>
           <div>
-            <h4 className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <h4 className="text-xs font-semibold uppercase tracking-wide text-ink-soft">
               {t('voice.debrief.collocations')}
             </h4>
             {state.updates.suggested_collocations.length === 0 ? (
-              <p className="text-sm text-slate-500">{t('voice.debrief.noSuggestions')}</p>
+              <p className="text-sm text-ink-soft">{t('voice.debrief.noSuggestions')}</p>
             ) : (
               <ul className="mt-1 flex flex-col gap-2">
                 {state.updates.suggested_collocations.map((collocation, index) => (
                   <li
                     key={`${collocation.expression}-${index}`}
-                    className="rounded-lg border border-slate-200 p-2 text-sm"
+                    className="rounded-lg border border-line p-2 text-sm"
                   >
-                    <p className="font-medium text-slate-900">{collocation.expression}</p>
-                    <p className="text-slate-600">{collocation.meaning}</p>
+                    <p className="font-medium text-ink">{collocation.expression}</p>
+                    <p className="text-ink-soft">{collocation.meaning}</p>
                   </li>
                 ))}
               </ul>

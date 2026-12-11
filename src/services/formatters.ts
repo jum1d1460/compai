@@ -46,8 +46,12 @@ function parseTimestamp(value: string | null | undefined): ParsedTimestamp | nul
   return { date: parsed, dateOnly: !hasTime }
 }
 
-function localeTag(locale: UILocale): string {
+export function intlLocaleTag(locale: UILocale): string {
   return LOCALE_TAGS[locale]
+}
+
+function localeTag(locale: UILocale): string {
+  return intlLocaleTag(locale)
 }
 
 export function formatDate(

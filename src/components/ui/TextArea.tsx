@@ -13,7 +13,7 @@ export function TextArea({ label, error, help, className, id, ...rest }: TextAre
   const describedBy = error === undefined && help === undefined ? undefined : `${areaId}-help`
   return (
     <div className="flex flex-col gap-1">
-      <label htmlFor={areaId} className="text-sm font-medium text-slate-700">
+      <label htmlFor={areaId} className="text-sm font-medium text-ink-soft">
         {label}
       </label>
       <textarea
@@ -21,18 +21,18 @@ export function TextArea({ label, error, help, className, id, ...rest }: TextAre
         aria-invalid={error === undefined ? undefined : true}
         aria-describedby={describedBy}
         className={cn(
-          'min-h-24 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-slate-500 focus:outline-none',
+          'min-h-24 rounded-lg border border-line bg-surface px-3 py-2 text-sm text-ink placeholder:text-ink-soft focus:border-accent focus:outline-none',
           className,
         )}
         {...rest}
       />
       {error === undefined ? null : (
-        <p id={describedBy} className="text-sm text-red-700">
+        <p id={describedBy} className="text-sm text-danger">
           {error}
         </p>
       )}
       {error === undefined && help !== undefined ? (
-        <p id={describedBy} className="text-xs text-slate-500">
+        <p id={describedBy} className="text-xs text-ink-soft">
           {help}
         </p>
       ) : null}

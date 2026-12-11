@@ -14,7 +14,7 @@ const LLM_ERROR_KEYS = [
 describe('locale keys', () => {
   it('derives the union from the English dictionary', () => {
     expectTypeOf<LocaleKey>().toMatchTypeOf<string>()
-    expectTypeOf<'nav.studio'>().toMatchTypeOf<LocaleKey>()
+    expectTypeOf<'nav.today'>().toMatchTypeOf<LocaleKey>()
   })
 
   it('flattens both dictionaries to the same leaf set', () => {
@@ -26,7 +26,7 @@ describe('locale keys', () => {
 
   it('ships every key exactly once', () => {
     expect(new Set(LOCALE_KEYS).size).toBe(LOCALE_KEYS.length)
-    expect(LOCALE_KEYS).toContain('nav.studio')
+    expect(LOCALE_KEYS).toContain('nav.today')
     expect(LOCALE_KEYS).toContain('studio.composer.send')
     expect(LOCALE_KEYS).toContain('wiki.backup.importError')
   })

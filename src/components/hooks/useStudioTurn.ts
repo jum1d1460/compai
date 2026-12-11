@@ -11,7 +11,7 @@ import type {
   LLMMessage,
   MemoryUpdates,
 } from '../../types/llm'
-import type { CompAIMemory } from '../../types/memory'
+import type { CompAIMemory, SessionTurnInput } from '../../types/memory'
 
 export interface StudioTurn {
   readonly id: string
@@ -37,9 +37,16 @@ export type StudioRequestState =
 export interface UseStudioTurnOptions {
   readonly memory: CompAIMemory | null
   readonly language: string | null
+  readonly today: string
+  readonly initialTurns: readonly StudioTurn[]
+  readonly resolveToday?: () => string
   readonly settingsStore: UseBoundStore<StoreApi<SettingsStore>>
   readonly createClient: (config: LLMClientConfig) => LLMClient
   readonly applyTurnUpdates: (updates: MemoryUpdates) => void
+  readonly appendSessionTurns: (
+    date: string,
+    turns: readonly SessionTurnInput[],
+  ) => void
 }
 
 export interface StudioThreadController {
@@ -77,9 +84,9 @@ function normalizeError(error: unknown): LLMError {
 }
 
 export function useStudioTurn(options: UseStudioTurnOptions): StudioThreadController {
-  const { memory, language, settingsStore, createClient, applyTurnUpdates } = options
+  const { memory, language, today, initialTurns, resolveToday, settingsStore, createClient, applyTurnUpdates, appendSessionTurns } = options
   const apiKey = settingsStore((state) => state.llmConfig.apiKey)
-  const [turns, setTurns] = useState<readonly StudioTurn[]>([])
+  const [turns, setTurns] = useState<readonly StudioTurn[]>(() => [...initialTurns])
   const [composer, setComposer] = useState('')
   const [request, setRequest] = useState<StudioRequestState>({ status: 'idle' })
   const [notice, setNotice] = useState<StudioNotice>(null)
@@ -148,20 +155,25 @@ export function useStudioTurn(options: UseStudioTurnOptions): StudioThreadContro
           isWrittenStudioResponse,
         )
         if (requestIdRef.current !== requestId || languageRef.current !== language) return
-        setTurns((current) => [
-          ...current,
-          {
-            id: `${turnId}_reply`,
-            role: 'compa',
-            content: response.reply,
-            corrections: response.corrections,
-          },
-        ])
+        const compaTurn: StudioTurn = {
+          id: `${turnId}_reply`,
+          role: 'compa',
+          content: response.reply,
+          corrections: response.corrections,
+        }
+        setTurns((current) => [...current, compaTurn])
         applyTurnUpdates(response.memory_updates)
+        const persistedLearner =
+          requestTurns.find((turn) => turn.id === turnId) ?? learnerTurn
+        appendSessionTurns(resolveToday?.() ?? today, [persistedLearner, compaTurn])
         setRequest({ status: 'idle' })
       } catch (error) {
         if (requestIdRef.current !== requestId || languageRef.current !== language) return
         const typed = normalizeError(error)
+        if (appendLearner) {
+          setTurns((current) => current.filter((turn) => turn.id !== turnId))
+        }
+        setComposer(text)
         setRequest({
           status: 'failed',
           requestId,
@@ -174,7 +186,7 @@ export function useStudioTurn(options: UseStudioTurnOptions): StudioThreadContro
         busyRef.current = false
       }
     },
-    [applyTurnUpdates, createClient, language, memory, settingsStore, setComposer, turns],
+    [applyTurnUpdates, appendSessionTurns, createClient, language, memory, resolveToday, settingsStore, setComposer, today, turns],
   )
 
   const send = useCallback(async (): Promise<void> => {
@@ -186,7 +198,7 @@ export function useStudioTurn(options: UseStudioTurnOptions): StudioThreadContro
 
   const retry = useCallback(async (): Promise<void> => {
     if (request.status !== 'failed') return
-    await run(request.text, request.turnId, false)
+    await run(request.text, request.turnId, true)
   }, [request, run])
 
   const dismissNotice = useCallback((): void => {

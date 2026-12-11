@@ -25,7 +25,7 @@ export function PedagogyBar({ memory, onPatch, disabled = false }: PedagogyBarPr
   }
 
   return (
-    <section className="rounded-xl bg-white p-3 ring-1 ring-slate-200" aria-label={t('studio.pedagogy.label')}>
+    <section className="rounded-xl bg-surface p-3 ring-1 ring-line" aria-label={t('studio.pedagogy.label')}>
       <div className="grid gap-3 md:grid-cols-3">
         <Select
           label={t('studio.pedagogy.register')}

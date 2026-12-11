@@ -24,8 +24,8 @@ export function BackupPanel({ controller, memoryLoaded, canImport }: BackupPanel
       : undefined
 
   return (
-    <section className="rounded-xl bg-white p-4 ring-1 ring-slate-200">
-      <h2 className="text-lg font-semibold text-slate-900">{t('wiki.backup.title')}</h2>
+    <section className="rounded-xl bg-surface p-4 ring-1 ring-line">
+      <h2 className="text-lg font-semibold text-ink">{t('wiki.backup.title')}</h2>
       <div className="mt-3 flex flex-wrap gap-2">
         <Button
           variant="secondary"
@@ -53,7 +53,7 @@ export function BackupPanel({ controller, memoryLoaded, canImport }: BackupPanel
         />
       </div>
       {!memoryLoaded ? (
-        <p className="mt-2 text-sm text-slate-500">{t('wiki.backup.noMemory')}</p>
+        <p className="mt-2 text-sm text-ink-soft">{t('wiki.backup.noMemory')}</p>
       ) : null}
       <div className="mt-3 flex flex-col gap-2">
         {state.status === 'reading' ? <StatusAnnouncer message={t('common.loading')} /> : null}
