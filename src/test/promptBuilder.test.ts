@@ -8,6 +8,7 @@ import {
   selectLearningCollocations,
 } from '../services/promptBuilder'
 import type { CollocationEntry, ErrorLedgerEntry } from '../types/memory'
+import { buildDailyRecommendations } from '../services/sessionRecommender'
 import { makeMemory } from './fixtures/memoryFixture'
 
 function ledgerEntry(overrides: Partial<ErrorLedgerEntry> = {}): ErrorLedgerEntry {
@@ -716,5 +717,80 @@ describe('voice bridge prompt — determinism and portability guarantees', () =>
       },
     })
     expect(buildVoiceBridgePrompt(memory)).toMatchSnapshot()
+  })
+})
+
+describe('voice bridge prompt — today recommendation', () => {
+  it('keeps the shipped bytes when no recommendation is supplied', () => {
+    const memory = makeMemory()
+    expect(buildVoiceBridgePrompt(memory)).toBe(buildVoiceBridgePrompt(memory, null))
+    expect(buildVoiceBridgePrompt(memory)).toBe(buildVoiceBridgePrompt(memory, undefined))
+    expect(buildVoiceBridgePrompt(memory)).not.toContain("## Today's recommendation")
+  })
+
+  it('injects exactly one recommendation section with its instruction and anchor', () => {
+    const memory = makeMemory({
+      error_ledger: [ledgerEntry({ id: 'focus', occurrences: 4 })],
+    })
+    const [recommendation] = buildDailyRecommendations(memory)
+    if (recommendation === undefined) throw new Error('missing recommendation')
+
+    const prompt = buildVoiceBridgePrompt(memory, recommendation)
+
+    expect(promptHeaders(prompt)).toEqual([
+      'Role',
+      'Language pair',
+      'Learner profile',
+      'Pedagogy',
+      'Active error priorities',
+      "Today's recommendation",
+      'Conversational pacing',
+      'Oral correction policy',
+      'Pronunciation and prosody focus',
+      'Portability',
+    ])
+    expect(prompt).toContain(recommendation.promptInstruction)
+    expect(prompt).toContain(
+      `Anchor: recurring ${recommendation.category} error "${recommendation.pattern}" → "${recommendation.correction}".`,
+    )
+    expect(prompt.match(/## Today's recommendation/g)).toHaveLength(1)
+  })
+
+  it('renders continuity, domain, and fresh-start anchors', () => {
+    const continuityMemory = makeMemory({
+      error_ledger: [],
+      sessions: [
+        {
+          id: 'ses',
+          date: '2026-12-10',
+          turns: [{ id: 'turn', role: 'learner', content: 'Ein Thema.' }],
+        },
+      ],
+    })
+    const domainMemory = makeMemory({
+      error_ledger: [],
+      sessions: [],
+      pedagogy_config: { domain_context: 'software engineering' },
+    })
+    const freshMemory = makeMemory({
+      error_ledger: [],
+      sessions: [],
+      pedagogy_config: { domain_context: '' },
+    })
+
+    const continuity = buildDailyRecommendations(continuityMemory)[0]
+    const domain = buildDailyRecommendations(domainMemory)[0]
+    const fresh = buildDailyRecommendations(freshMemory)[0]
+    if (continuity === undefined || domain === undefined || fresh === undefined) {
+      throw new Error('missing recommendations')
+    }
+
+    expect(buildVoiceBridgePrompt(continuityMemory, continuity)).toContain(
+      'Anchor: recent topic "Ein Thema.".',
+    )
+    expect(buildVoiceBridgePrompt(domainMemory, domain)).toContain(
+      'Anchor: configured domain "software engineering".',
+    )
+    expect(buildVoiceBridgePrompt(freshMemory, fresh)).toContain('Anchor: open topic.')
   })
 })

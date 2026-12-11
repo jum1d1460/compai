@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StoreApi, UseBoundStore } from 'zustand'
 import { buildVoiceBridgePrompt } from '../../services/promptBuilder'
+import { pickDailyRecommendation } from '../../services/sessionRecommender'
 import type { MemoryStore } from '../../store/useMemoryStore'
 import type { SettingsStore } from '../../store/useSettingsStore'
 import type { ClipboardPort } from '../../types/ui'
@@ -18,6 +19,7 @@ export interface VoiceBridgeViewProps {
   readonly clipboard: ClipboardPort
   readonly createClient: (config: LLMClientConfig) => LLMClient
   readonly onOpenSettings?: () => void
+  readonly recommendationVariant?: number
 }
 
 export function VoiceBridgeView({
@@ -26,6 +28,7 @@ export function VoiceBridgeView({
   clipboard,
   createClient,
   onOpenSettings = () => undefined,
+  recommendationVariant = 0,
 }: VoiceBridgeViewProps) {
   const { t } = useTranslation()
   const memory = memoryStore((state) => state.memory)
@@ -49,7 +52,10 @@ export function VoiceBridgeView({
     [],
   )
 
-  const prompt = memory === null ? '' : buildVoiceBridgePrompt(memory)
+  const prompt =
+    memory === null
+      ? ''
+      : buildVoiceBridgePrompt(memory, pickDailyRecommendation(memory, recommendationVariant))
 
   const copy = async (): Promise<void> => {
     if (timerRef.current !== null) clearTimeout(timerRef.current)

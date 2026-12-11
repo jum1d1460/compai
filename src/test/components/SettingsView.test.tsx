@@ -4,8 +4,28 @@ import { I18nextProvider } from 'react-i18next'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { SettingsView } from '../../components/views/SettingsView'
 import { createI18n } from '../../config/i18n'
+import type { SyncBadgeModel } from '../../components/hooks/useSyncBadge'
+import { createMemoryStore } from '../../store/useMemoryStore'
 import { useSettingsStore } from '../../store/useSettingsStore'
 import { LLMError, type LLMClient, type LLMClientConfig } from '../../types/llm'
+import { createFakeDrivePort } from '../fixtures/storeHarness'
+
+const TARGET_OPTIONS = [
+  { value: 'en-US', label: 'English (US)' },
+  { value: 'de-DE', label: 'Deutsch' },
+]
+
+function syncModel(overrides: Partial<SyncBadgeModel> = {}): SyncBadgeModel {
+  return {
+    state: 'offline',
+    statusKey: 'drive.status.offline',
+    errorKey: null,
+    noticeKey: null,
+    canConnect: true,
+    lastSyncedAt: null,
+    ...overrides,
+  }
+}
 
 function clientWithProbe(probe: () => Promise<void>): LLMClient {
   return {
@@ -25,11 +45,16 @@ function clientWithProbe(probe: () => Promise<void>): LLMClient {
 
 function renderSettings(
   createClient?: (config: LLMClientConfig) => LLMClient,
+  overrides: Partial<Parameters<typeof SettingsView>[0]> = {},
 ) {
   const i18n = createI18n({ lng: 'en' })
   render(
     <I18nextProvider i18n={i18n}>
-      <SettingsView settingsStore={useSettingsStore} createClient={createClient} />
+      <SettingsView
+        settingsStore={useSettingsStore}
+        createClient={createClient}
+        {...overrides}
+      />
     </I18nextProvider>,
   )
   return i18n
@@ -163,5 +188,78 @@ describe('SettingsView', () => {
 
     expect(createClient).not.toHaveBeenCalled()
     expect(screen.getByLabelText(i18n.t('settings.llm.baseUrl.label'))).toHaveFocus()
+  })
+})
+
+describe('SettingsView learning and Drive sections', () => {
+  it('hosts the target language, interface locale and pedagogy controls', async () => {
+    const user = userEvent.setup()
+    const memoryStore = createMemoryStore({ drive: createFakeDrivePort(), debounceMs: 0 })
+    await memoryStore.getState().loadLanguageMemory('de-DE')
+    const onTargetLanguageChange = vi.fn()
+    const onUiLocaleChange = vi.fn()
+    const i18n = renderSettings(undefined, {
+      memoryStore,
+      targetLanguage: 'de-DE',
+      targetOptions: TARGET_OPTIONS,
+      onTargetLanguageChange,
+      uiLocale: 'en',
+      onUiLocaleChange,
+    })
+
+    expect(
+      screen.getByRole('heading', { name: i18n.t('settings.learning.title') }),
+    ).toBeInTheDocument()
+    expect(screen.getByLabelText(i18n.t('topbar.targetLanguage.label'))).toHaveValue('de-DE')
+    expect(screen.getByLabelText(i18n.t('nav.drawer.language'))).toHaveValue('en')
+    expect(screen.getByLabelText(i18n.t('studio.pedagogy.register'))).toBeInTheDocument()
+
+    await user.selectOptions(screen.getByLabelText(i18n.t('studio.pedagogy.register')), 'casual')
+    await waitFor(() => {
+      expect(memoryStore.getState().memory?.pedagogy_config.register).toBe('casual')
+    })
+
+    await user.selectOptions(screen.getByLabelText(i18n.t('topbar.targetLanguage.label')), 'en-US')
+    expect(onTargetLanguageChange).toHaveBeenCalledWith('en-US')
+
+    await user.selectOptions(screen.getByLabelText(i18n.t('nav.drawer.language')), 'es')
+    expect(onUiLocaleChange).toHaveBeenCalledWith('es')
+  })
+
+  it('connects and disconnects Drive from Settings', async () => {
+    const user = userEvent.setup()
+    const memoryStore = createMemoryStore({ drive: createFakeDrivePort(), debounceMs: 0 })
+    await memoryStore.getState().loadLanguageMemory('de-DE')
+    const onConnectDrive = vi.fn()
+    const onDisconnectDrive = vi.fn()
+    const i18n = renderSettings(undefined, {
+      memoryStore,
+      sync: syncModel(),
+      onConnectDrive,
+      onDisconnectDrive,
+    })
+
+    await user.click(screen.getByRole('button', { name: i18n.t('topbar.drive.connect') }))
+    expect(onConnectDrive).toHaveBeenCalledTimes(1)
+  })
+
+  it('shows Disconnect when a Drive session is active', async () => {
+    const user = userEvent.setup()
+    const memoryStore = createMemoryStore({ drive: createFakeDrivePort(), debounceMs: 0 })
+    await memoryStore.getState().loadLanguageMemory('de-DE')
+    const onDisconnectDrive = vi.fn()
+    const i18n = renderSettings(undefined, {
+      memoryStore,
+      sync: syncModel({
+        state: 'saved',
+        statusKey: 'drive.status.saved',
+        canConnect: false,
+      }),
+      onConnectDrive: vi.fn(),
+      onDisconnectDrive,
+    })
+
+    await user.click(screen.getByRole('button', { name: i18n.t('topbar.drive.disconnect') }))
+    expect(onDisconnectDrive).toHaveBeenCalledTimes(1)
   })
 })

@@ -1,9 +1,13 @@
 import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Brain, Mic, PenLine, Settings2, X } from 'lucide-react'
+import type { SyncBadgeModel } from '../hooks/useSyncBadge'
+import type { SelectOption } from '../ui/Select'
 import type { UILocale } from '../../types/memory'
 import type { ViewId } from '../../types/ui'
 import { cn } from '../ui/cn'
+import { DriveConnectionCard } from './DriveConnectionCard'
+import { TargetLanguagePicker } from './TargetLanguagePicker'
 
 export interface MobileNavDrawerProps {
   readonly open: boolean
@@ -13,6 +17,13 @@ export interface MobileNavDrawerProps {
   readonly uiLocale: UILocale
   readonly onUiLocaleChange: (locale: UILocale) => void
   readonly triggerRef: RefObject<HTMLButtonElement | null>
+  readonly targetLanguage?: string
+  readonly targetOptions?: readonly SelectOption[]
+  readonly onTargetLanguageChange?: (code: string) => void
+  readonly sync?: SyncBadgeModel
+  readonly connecting?: boolean
+  readonly onConnectDrive?: () => void
+  readonly onDisconnectDrive?: () => void
 }
 
 const DESTINATIONS = [
@@ -33,6 +44,13 @@ export function MobileNavDrawer({
   uiLocale,
   onUiLocaleChange,
   triggerRef,
+  targetLanguage,
+  targetOptions,
+  onTargetLanguageChange,
+  sync,
+  connecting = false,
+  onConnectDrive,
+  onDisconnectDrive,
 }: MobileNavDrawerProps) {
   const { t } = useTranslation()
   const dialogRef = useRef<HTMLElement | null>(null)
@@ -111,7 +129,7 @@ export function MobileNavDrawer({
         role="dialog"
         aria-modal="true"
         aria-labelledby="mobile-nav-title"
-        className="absolute inset-y-0 right-0 flex w-[min(21rem,calc(100vw-1.5rem))] flex-col bg-paper shadow-2xl shadow-ink/20 motion-safe:animate-[drawer-in_240ms_cubic-bezier(0.16,1,0.3,1)]"
+        className="absolute inset-y-0 right-0 flex w-[min(21rem,calc(100vw-1.5rem))] flex-col overflow-y-auto bg-paper shadow-2xl shadow-ink/20 motion-safe:animate-[drawer-in_240ms_cubic-bezier(0.16,1,0.3,1)]"
       >
         <div className="flex items-center justify-between border-b border-line px-4 py-3">
           <h2
@@ -161,23 +179,47 @@ export function MobileNavDrawer({
           })}
         </nav>
 
-        <div className="mt-auto border-t border-line px-4 py-4">
-          <label
-            htmlFor="drawer-ui-locale"
-            className="text-xs font-semibold uppercase tracking-wide text-ink-soft"
-          >
-            {t('nav.drawer.language')}
-          </label>
-          <select
-            id="drawer-ui-locale"
-            aria-label={t('nav.drawer.language')}
-            value={uiLocale}
-            onChange={(event) => onUiLocaleChange(event.target.value as UILocale)}
-            className="mt-2 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
-          >
-            <option value="es">{t('locale.es')}</option>
-            <option value="en">{t('locale.en')}</option>
-          </select>
+        <div className="mt-auto flex flex-col gap-4 border-t border-line px-4 py-4">
+          {targetLanguage !== undefined &&
+          targetOptions !== undefined &&
+          onTargetLanguageChange !== undefined ? (
+            <TargetLanguagePicker
+              value={targetLanguage}
+              options={targetOptions}
+              onChange={onTargetLanguageChange}
+            />
+          ) : null}
+
+          <div>
+            <label
+              htmlFor="drawer-ui-locale"
+              className="text-xs font-semibold uppercase tracking-wide text-ink-soft"
+            >
+              {t('nav.drawer.language')}
+            </label>
+            <select
+              id="drawer-ui-locale"
+              aria-label={t('nav.drawer.language')}
+              value={uiLocale}
+              onChange={(event) => onUiLocaleChange(event.target.value as UILocale)}
+              className="mt-2 min-h-11 w-full rounded-lg border border-line bg-surface px-3 text-sm text-ink focus:border-accent focus:outline-none"
+            >
+              <option value="es">{t('locale.es')}</option>
+              <option value="en">{t('locale.en')}</option>
+            </select>
+          </div>
+
+          {sync !== undefined &&
+          onConnectDrive !== undefined &&
+          onDisconnectDrive !== undefined ? (
+            <DriveConnectionCard
+              sync={sync}
+              connecting={connecting}
+              title={t('nav.drawer.drive')}
+              onConnect={onConnectDrive}
+              onDisconnect={onDisconnectDrive}
+            />
+          ) : null}
         </div>
       </aside>
     </div>

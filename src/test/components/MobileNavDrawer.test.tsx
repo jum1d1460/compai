@@ -2,23 +2,58 @@ import { useRef, useState } from 'react'
 import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { MobileNavDrawer } from '../../components/layout/MobileNavDrawer'
 import { createI18n } from '../../config/i18n'
+import type { SyncBadgeModel } from '../../components/hooks/useSyncBadge'
 import type { UILocale } from '../../types/memory'
 import type { ViewId } from '../../types/ui'
+
+const TARGET_OPTIONS = [
+  { value: 'en-US', label: 'English (US)' },
+  { value: 'de-DE', label: 'Deutsch' },
+]
+
+function syncModel(overrides: Partial<SyncBadgeModel> = {}): SyncBadgeModel {
+  return {
+    state: 'offline',
+    statusKey: 'drive.status.offline',
+    errorKey: null,
+    noticeKey: null,
+    canConnect: true,
+    lastSyncedAt: null,
+    ...overrides,
+  }
+}
 
 interface HarnessProps {
   readonly initialOpen?: boolean
   readonly initialView?: ViewId
   readonly initialLocale?: UILocale
+  readonly initialTarget?: string
+  readonly sync?: SyncBadgeModel
+  readonly connecting?: boolean
+  readonly onConnectDrive?: () => void
+  readonly onDisconnectDrive?: () => void
+  readonly onTargetChange?: (code: string) => void
 }
 
-function Harness({ initialOpen = false, initialView = 'today', initialLocale = 'en' }: HarnessProps) {
+function Harness({
+  initialOpen = false,
+  initialView = 'today',
+  initialLocale = 'en',
+  initialTarget = 'de-DE',
+  sync = syncModel(),
+  connecting = false,
+  onConnectDrive = () => undefined,
+  onDisconnectDrive = () => undefined,
+  onTargetChange = () => undefined,
+}: HarnessProps) {
   const triggerRef = useRef<HTMLButtonElement>(null)
   const [open, setOpen] = useState(initialOpen)
   const [view, setView] = useState<ViewId>(initialView)
   const [locale, setLocale] = useState<UILocale>(initialLocale)
+  const [target, setTarget] = useState(initialTarget)
   const [i18n] = useState(() => createI18n({ lng: initialLocale }))
 
   const changeLocale = (next: UILocale): void => {
@@ -52,6 +87,16 @@ function Harness({ initialOpen = false, initialView = 'today', initialLocale = '
         uiLocale={locale}
         onUiLocaleChange={changeLocale}
         triggerRef={triggerRef}
+        targetLanguage={target}
+        targetOptions={TARGET_OPTIONS}
+        onTargetLanguageChange={(code) => {
+          setTarget(code)
+          onTargetChange(code)
+        }}
+        sync={sync}
+        connecting={connecting}
+        onConnectDrive={onConnectDrive}
+        onDisconnectDrive={onDisconnectDrive}
       />
       <output data-testid="view">{view}</output>
     </I18nextProvider>
@@ -162,5 +207,67 @@ describe('MobileNavDrawer', () => {
       const active = document.activeElement as HTMLElement | null
       expect(active === trigger || dialog.contains(active)).toBe(true)
     }
+  })
+})
+
+describe('MobileNavDrawer language and Drive controls', () => {
+  it('hosts the target picker, interface language and Drive connection', async () => {
+    const user = userEvent.setup()
+    render(<Harness />)
+    await user.click(screen.getByRole('button', { name: 'trigger' }))
+    const dialog = screen.getByRole('dialog')
+
+    expect(within(dialog).getByLabelText('Language you\'re learning')).toBeInTheDocument()
+    expect(within(dialog).getByLabelText('Interface language')).toBeInTheDocument()
+    expect(
+      within(dialog).getByRole('button', { name: 'Connect Drive' }),
+    ).toBeInTheDocument()
+  })
+
+  it('changes the target language from the drawer, including a custom code', async () => {
+    const user = userEvent.setup()
+    const onTargetChange = vi.fn()
+    render(<Harness onTargetChange={onTargetChange} />)
+    await user.click(screen.getByRole('button', { name: 'trigger' }))
+    const dialog = screen.getByRole('dialog')
+
+    await user.selectOptions(within(dialog).getByLabelText('Language you\'re learning'), 'en-US')
+    expect(onTargetChange).toHaveBeenCalledWith('en-US')
+
+    await user.selectOptions(within(dialog).getByLabelText('Language you\'re learning'), '__custom__')
+    await user.type(within(dialog).getByPlaceholderText('e.g. pt-BR'), 'pt-BR')
+    await user.click(within(dialog).getByRole('button', { name: 'Apply' }))
+    expect(onTargetChange).toHaveBeenCalledWith('pt-BR')
+  })
+
+  it('offers Disconnect when Drive is connected', async () => {
+    const user = userEvent.setup()
+    const onDisconnectDrive = vi.fn()
+    render(
+      <Harness
+        sync={syncModel({
+          state: 'saved',
+          statusKey: 'drive.status.saved',
+          canConnect: false,
+        })}
+        onDisconnectDrive={onDisconnectDrive}
+      />,
+    )
+    await user.click(screen.getByRole('button', { name: 'trigger' }))
+    const dialog = screen.getByRole('dialog')
+
+    await user.click(within(dialog).getByRole('button', { name: 'Disconnect Drive' }))
+    expect(onDisconnectDrive).toHaveBeenCalledTimes(1)
+  })
+
+  it('connects Drive from the drawer', async () => {
+    const user = userEvent.setup()
+    const onConnectDrive = vi.fn()
+    render(<Harness onConnectDrive={onConnectDrive} />)
+    await user.click(screen.getByRole('button', { name: 'trigger' }))
+    const dialog = screen.getByRole('dialog')
+
+    await user.click(within(dialog).getByRole('button', { name: 'Connect Drive' }))
+    expect(onConnectDrive).toHaveBeenCalledTimes(1)
   })
 })

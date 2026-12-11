@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { StoreApi, UseBoundStore } from 'zustand'
 import { requestDriveAccessToken } from '../../services/googleIdentity'
 import { createLLMClient } from '../../services/llmClient'
+import { browserClipboard } from '../../services/clipboard'
 import { LANGUAGE_PRESETS, isValidLanguageCode } from '../../config/languagePresets'
 import { useMemoryStore, type MemoryStore } from '../../store/useMemoryStore'
 import { useSettingsStore, type SettingsStore } from '../../store/useSettingsStore'
@@ -35,14 +36,7 @@ export interface AppShellProps {
   readonly timeZone?: string
 }
 
-const defaultClipboard: ClipboardPort = {
-  writeText: async (text: string) => {
-    if (typeof navigator === 'undefined' || navigator.clipboard === undefined) {
-      throw new Error('clipboard_unavailable')
-    }
-    await navigator.clipboard.writeText(text)
-  },
-}
+const defaultClipboard: ClipboardPort = browserClipboard
 
 export function AppShell({
   memoryStore = useMemoryStore,
@@ -59,6 +53,7 @@ export function AppShell({
   const [navOpen, setNavOpen] = useState(false)
   const [connecting, setConnecting] = useState(false)
   const [connectError, setConnectError] = useState<string | null>(null)
+  const [recommendationVariant, setRecommendationVariant] = useState(0)
   const menuButtonRef = useRef<HTMLButtonElement>(null)
 
   const uiLocale = settingsStore((state) => state.uiLocale)
@@ -83,10 +78,13 @@ export function AppShell({
     document.documentElement.lang = uiLocale
   }, [t, i18n.language, uiLocale])
 
-  const handleTargetChange = (code: string): void => {
+  const handleTargetChange = (code: string, keepView = false): void => {
     if (!isValidLanguageCode(code)) return
+    setNavOpen(false)
+    setConnectError(null)
+    setRecommendationVariant(0)
     setActiveTargetLang(code)
-    setView('today')
+    setView(keepView ? 'settings' : 'today')
     void memoryStore
       .getState()
       .loadLanguageMemory(code)
@@ -99,6 +97,7 @@ export function AppShell({
   }
 
   const handleConnect = async (): Promise<void> => {
+    setNavOpen(false)
     setConnectError(null)
     if (googleClientId.trim() === '') {
       setConnectError('topbar.drive.settingsRequired')
@@ -120,6 +119,11 @@ export function AppShell({
     }
   }
 
+  const handleDisconnect = (): void => {
+    setConnectError(null)
+    memoryStore.getState().disconnectDrive()
+  }
+
   const repaired = diagnostics.filter((diagnostic) => diagnostic.code === 'repaired_field').length
   const dropped = diagnostics.filter((diagnostic) => diagnostic.code === 'dropped_entries').length
 
@@ -135,16 +139,7 @@ export function AppShell({
 
       <TopBar
         targetLanguage={targetLanguage}
-        targetOptions={targetOptions}
-        onTargetLanguageChange={handleTargetChange}
-        uiLocale={uiLocale}
-        timeZone={timeZone}
         sync={sync}
-        onConnectDrive={() => {
-          void handleConnect()
-        }}
-        connecting={connecting}
-        onOpenSettings={() => setView('settings')}
         onOpenMenu={() => setNavOpen(true)}
         menuOpen={navOpen}
         triggerRef={menuButtonRef}
@@ -158,6 +153,15 @@ export function AppShell({
         uiLocale={uiLocale}
         onUiLocaleChange={handleUiLocaleChange}
         triggerRef={menuButtonRef}
+        targetLanguage={targetLanguage}
+        targetOptions={targetOptions}
+        onTargetLanguageChange={handleTargetChange}
+        sync={sync}
+        connecting={connecting}
+        onConnectDrive={() => {
+          void handleConnect()
+        }}
+        onDisconnectDrive={handleDisconnect}
       />
 
       <main
@@ -201,6 +205,9 @@ export function AppShell({
               memoryStore={memoryStore}
               settingsStore={settingsStore}
               createClient={createClient}
+              clipboard={clipboard}
+              recommendationVariant={recommendationVariant}
+              onRefreshRecommendation={() => setRecommendationVariant((current) => current + 1)}
               onOpenSettings={() => setView('settings')}
               now={now}
               timeZone={timeZone}
@@ -213,6 +220,7 @@ export function AppShell({
               clipboard={clipboard}
               createClient={createClient}
               onOpenSettings={() => setView('settings')}
+              recommendationVariant={recommendationVariant}
             />
           ) : null}
           {view === 'wiki' ? (
@@ -224,7 +232,22 @@ export function AppShell({
             />
           ) : null}
           {view === 'settings' ? (
-            <SettingsView settingsStore={settingsStore} createClient={createClient} />
+            <SettingsView
+              settingsStore={settingsStore}
+              createClient={createClient}
+              memoryStore={memoryStore}
+              sync={sync}
+              connecting={connecting}
+              onConnectDrive={() => {
+                void handleConnect()
+              }}
+              onDisconnectDrive={handleDisconnect}
+              targetLanguage={targetLanguage}
+              targetOptions={targetOptions}
+              onTargetLanguageChange={(code) => handleTargetChange(code, true)}
+              uiLocale={uiLocale}
+              onUiLocaleChange={handleUiLocaleChange}
+            />
           ) : null}
         </section>
 

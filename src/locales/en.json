@@ -31,13 +31,15 @@
     },
     "drawer": {
       "title": "Go to",
-      "language": "Interface language"
+      "language": "Interface language",
+      "drive": "Google Drive connection"
     },
     "today": "Today’s Session"
   },
   "topbar": {
     "targetLanguage": {
       "label": "Language you're learning",
+      "current": "Active language: {{language}}",
       "custom": "Other language",
       "customPlaceholder": "e.g. pt-BR",
       "apply": "Apply",
@@ -49,6 +51,7 @@
     "drive": {
       "connect": "Connect Drive",
       "connecting": "Connecting…",
+      "disconnect": "Disconnect Drive",
       "settingsRequired": "Add your Google Client ID in Settings to connect Drive.",
       "openSettings": "Open Settings",
       "lastSynced": "Last sync: {{date}}",
@@ -243,6 +246,14 @@
   "settings": {
     "title": "Settings",
     "subtitle": "Configure your endpoint and Drive access. The API key is never written to disk.",
+    "learning": {
+      "title": "Learning",
+      "subtitle": "Language, interface, and strictness live here, not on the home screen."
+    },
+    "drive": {
+      "title": "Drive connection",
+      "description": "CompAI keeps one file per language in your Drive."
+    },
     "llm": {
       "title": "Model",
       "baseUrl": {
@@ -382,10 +393,61 @@
   },
   "today": {
     "title": "Today’s Session",
+    "subtitle": "Talk first, write later. Copy the prompt, have the conversation, and come back with the transcript.",
     "reviewSubtitle": "Read-only review. Nothing here changes your saved history.",
     "reviewBadge": "Read-only",
     "status": {
       "noMemory": "Loading this language’s session…"
+    },
+    "voice": {
+      "title": "Gemini Live session",
+      "subtitle": "Take this prompt into Gemini Live and come back with what you talked about.",
+      "recommendation": {
+        "label": "Today’s recommendation",
+        "refresh": "Another suggestion",
+        "updated": "Suggestion updated.",
+        "counter": "Suggestion {{current}} of {{total}}",
+        "error": {
+          "title": "Close the {{category}} loop",
+          "body": "Practise «{{pattern}}» until «{{correction}}» comes out."
+        },
+        "continuity": {
+          "title": "Pick up where you left off",
+          "body": "Continue the thread from your last session: «{{topic}}»."
+        },
+        "domain": {
+          "title": "Talk about {{domain}}",
+          "body": "Open the conversation inside your configured domain and keep corrections inside it."
+        },
+        "fresh": {
+          "title": "Start light",
+          "body": "A short, low-pressure conversation. You choose the topic."
+        }
+      },
+      "prompt": {
+        "title": "Prompt ready for Gemini Live",
+        "aria": "Full prompt for Gemini Live"
+      },
+      "copy": {
+        "idle": "Copy prompt",
+        "success": "Prompt copied.",
+        "error": "We couldn't copy the prompt. Select it and copy it by hand."
+      }
+    },
+    "result": {
+      "title": "Session result",
+      "subtitle": "Paste the transcript or final summary from Gemini Live.",
+      "label": "Transcript or summary",
+      "placeholder": "Paste what you talked about…",
+      "analyze": "Analyze and save session",
+      "analyzing": "Analyzing…",
+      "saved": "Session saved. Second Brain updated.",
+      "empty": "Paste a transcript to start.",
+      "characterCount": "{{count}} characters"
+    },
+    "written": {
+      "title": "Written chat with CompAI",
+      "subtitle": "Quick practice. No settings in the way."
     }
   }
 }

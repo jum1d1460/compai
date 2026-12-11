@@ -4,6 +4,7 @@ import type {
   ErrorLedgerEntry,
   Strictness,
 } from '../types/memory'
+import type { SessionRecommendation } from './sessionRecommender'
 
 export const MAX_ACTIVE_ERRORS = 5
 export const MAX_RELEVANT_COLLOCATIONS = 5
@@ -219,14 +220,42 @@ function prosodySection(memory: CompAIMemory): string {
   return lines.join('\n')
 }
 
-export function buildVoiceBridgePrompt(memory: CompAIMemory): string {
+function recommendationAnchor(recommendation: SessionRecommendation): string {
+  switch (recommendation.kind) {
+    case 'error-focus':
+      return `Anchor: recurring ${String(recommendation.category)} error "${recommendation.pattern ?? ''}" → "${recommendation.correction ?? ''}".`
+    case 'continuity':
+      return `Anchor: recent topic "${recommendation.topic ?? ''}".`
+    case 'domain-focus':
+      return `Anchor: configured domain "${recommendation.domain ?? ''}".`
+    case 'fresh-start':
+      return 'Anchor: open topic.'
+  }
+}
+
+function recommendationSection(recommendation: SessionRecommendation): string {
   return [
-    ...renderContextSections(memory),
+    `Kind: ${recommendation.kind}.`,
+    recommendation.promptInstruction,
+    recommendationAnchor(recommendation),
+  ].join('\n')
+}
+
+export function buildVoiceBridgePrompt(
+  memory: CompAIMemory,
+  recommendation?: SessionRecommendation | null,
+): string {
+  const sections = [...renderContextSections(memory)]
+  if (recommendation !== undefined && recommendation !== null) {
+    sections.push(section("Today's recommendation", recommendationSection(recommendation)))
+  }
+  sections.push(
     section('Conversational pacing', PACING_TEXT),
     section('Oral correction policy', ORAL_CORRECTION_TEXT),
     section('Pronunciation and prosody focus', prosodySection(memory)),
     section('Portability', PORTABILITY_TEXT),
-  ].join('\n\n')
+  )
+  return sections.join('\n\n')
 }
 
 const DEBRIEF_RESPONSE_SKELETON = `{

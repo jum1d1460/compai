@@ -7,6 +7,7 @@ import type { SyncBadgeModel } from '../hooks/useSyncBadge'
 export interface SyncBadgeProps {
   readonly model: SyncBadgeModel
   readonly compact?: boolean
+  readonly showNotice?: boolean
   readonly className?: string
 }
 
@@ -26,7 +27,7 @@ const TONES = {
   error: 'error',
 } as const
 
-export function SyncBadge({ model, compact = false, className }: SyncBadgeProps) {
+export function SyncBadge({ model, compact = false, showNotice = true, className }: SyncBadgeProps) {
   const { t } = useTranslation()
   const Icon = ICONS[model.state]
   const label = t(model.statusKey)
@@ -57,7 +58,7 @@ export function SyncBadge({ model, compact = false, className }: SyncBadgeProps)
           {t(model.errorKey)}
         </span>
       )}
-      {model.errorKey === null && model.noticeKey !== null ? (
+      {model.errorKey === null && showNotice && model.noticeKey !== null ? (
         <span
           title={t(model.noticeKey)}
           className={cn(

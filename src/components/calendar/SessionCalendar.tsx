@@ -21,6 +21,7 @@ export interface SessionCalendarProps {
   readonly activityDates: readonly string[]
   readonly locale: UILocale
   readonly onSelectDate: (date: string) => void
+  readonly compact?: boolean
   readonly className?: string
 }
 
@@ -106,6 +107,7 @@ export function SessionCalendar({
   activityDates,
   locale,
   onSelectDate,
+  compact = false,
   className,
 }: SessionCalendarProps) {
   const { t } = useTranslation()
@@ -149,7 +151,7 @@ export function SessionCalendar({
             selected={date === selected}
             active={activity.has(date)}
             locale={locale}
-            compact={false}
+            compact={compact}
             onSelect={onSelectDate}
           />
         ))}

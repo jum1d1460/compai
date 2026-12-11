@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
@@ -87,6 +87,23 @@ describe('AppShell', () => {
     )
   })
 
+  it('keeps the header passive: one menu button, no configuration controls', async () => {
+    const { i18n } = await renderShell()
+    const header = screen.getAllByRole('banner')[0] as HTMLElement
+
+    expect(within(header).getAllByRole('button')).toHaveLength(1)
+    expect(within(header).queryByRole('combobox')).toBeNull()
+    expect(
+      within(header).queryByRole('button', { name: i18n.t('topbar.drive.connect') }),
+    ).toBeNull()
+    expect(
+      within(header).getByRole('group', {
+        name: i18n.t('topbar.targetLanguage.current', { language: 'Deutsch' }),
+      }),
+    ).toBeInTheDocument()
+    expect(within(header).getByText(i18n.t('drive.status.offline'))).toBeInTheDocument()
+  })
+
   it('reaches all four destinations from the hidden drawer and returns to today', async () => {
     const { i18n, user } = await renderShell()
 
@@ -127,7 +144,23 @@ describe('AppShell', () => {
     expect(document.documentElement.lang).toBe('en')
   })
 
-  it('returns to Today when the target language changes', async () => {
+  it('returns to Today when the target language changes from the drawer', async () => {
+    const { i18n, memoryStore, user } = await renderShell()
+    await openDrawer(user, i18n)
+    await user.click(screen.getByRole('button', { name: i18n.t('nav.voice') }))
+    expect(screen.getByRole('heading', { name: i18n.t('voice.title') })).toBeInTheDocument()
+
+    await openDrawer(user, i18n)
+    await user.selectOptions(
+      screen.getByLabelText(i18n.t('topbar.targetLanguage.label')),
+      'fr-FR',
+    )
+
+    await waitFor(() => expect(memoryStore.getState().activeTargetLang).toBe('fr-FR'))
+    expect(screen.getByRole('heading', { name: i18n.t('today.title') })).toBeInTheDocument()
+  })
+
+  it('keeps Settings open when the target language changes there', async () => {
     const { i18n, memoryStore, user } = await renderShell()
     await openDrawer(user, i18n)
     await user.click(screen.getByRole('button', { name: i18n.t('nav.settings') }))
@@ -139,7 +172,7 @@ describe('AppShell', () => {
     )
 
     await waitFor(() => expect(memoryStore.getState().activeTargetLang).toBe('fr-FR'))
-    expect(screen.getByRole('heading', { name: i18n.t('today.title') })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: i18n.t('settings.title') })).toBeInTheDocument()
   })
 
   it('resets review mode after visiting another destination and returning', async () => {
@@ -166,7 +199,7 @@ describe('AppShell', () => {
     expect(screen.queryByText(i18n.t('today.reviewBadge'))).toBeNull()
   })
 
-  it('shows a localized last-sync timestamp from the sync model', async () => {
+  it('does not render the last-sync timestamp in the passive header', async () => {
     const { i18n, memoryStore } = await renderShell({ locale: 'en' })
     memoryStore.setState({ lastSyncedAt: '2026-12-11T14:30:00Z' })
 
@@ -175,11 +208,11 @@ describe('AppShell', () => {
       timeStyle: 'short',
       timeZone: 'UTC',
     }).format(new Date('2026-12-11T14:30:00Z'))
-    expect(await screen.findByText(i18n.t('topbar.drive.lastSynced', { date }))).toBeInTheDocument()
+    expect(screen.queryByText(i18n.t('topbar.drive.lastSynced', { date }))).toBeNull()
     expect(screen.queryByText('2026-12-11T14:30:00Z')).not.toBeInTheDocument()
   })
 
-  it('connects Drive with a direct activation and blocks a missing client id', async () => {
+  it('connects Drive from the drawer with a direct activation and blocks a missing client id', async () => {
     const i18n = createI18n({ lng: 'en' })
     const user = userEvent.setup()
     const requestToken = vi.fn(async () => ({
@@ -207,6 +240,7 @@ describe('AppShell', () => {
         />
       </I18nextProvider>,
     )
+    await openDrawer(user, i18n)
     await user.click(screen.getByRole('button', { name: i18n.t('topbar.drive.connect') }))
     await waitFor(() => expect(requestToken).toHaveBeenCalledWith('client-id'))
 
@@ -224,11 +258,60 @@ describe('AppShell', () => {
           memoryStore={secondStore}
           settingsStore={useSettingsStore}
           requestToken={requestToken}
+          now={() => new Date(`${TODAY}T12:00:00Z`)}
+          timeZone="UTC"
         />
       </I18nextProvider>,
     )
+    await openDrawer(user, i18n)
     await user.click(screen.getByRole('button', { name: i18n.t('topbar.drive.connect') }))
     expect(await screen.findByText(i18n.t('topbar.drive.settingsRequired'))).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: i18n.t('settings.title') })).toBeInTheDocument()
     expect(requestToken).toHaveBeenCalledTimes(1)
+  })
+
+  it('disconnects Drive from Settings', async () => {
+    const { i18n, memoryStore, user } = await renderShell({ locale: 'en' })
+    memoryStore.setState({ driveSession: { accessToken: 'token' }, syncStatus: 'saved' })
+
+    await openDrawer(user, i18n)
+    await user.click(screen.getByRole('button', { name: i18n.t('nav.settings') }))
+    await user.click(screen.getByRole('button', { name: i18n.t('topbar.drive.disconnect') }))
+
+    expect(memoryStore.getState().driveSession).toBeNull()
+    expect(screen.getAllByText(i18n.t('drive.status.offline')).length).toBeGreaterThan(0)
+  })
+})
+
+describe('AppShell language surfaces', () => {
+  it('re-renders the header, drawer, Settings and home in the selected language', async () => {
+    const { i18n, user } = await renderShell({ locale: 'es' })
+
+    expect(
+      screen.getByRole('group', {
+        name: i18n.t('topbar.targetLanguage.current', { language: 'Deutsch' }),
+      }),
+    ).toBeInTheDocument()
+
+    await openDrawer(user, i18n)
+    const selector = screen.getByLabelText(i18n.t('nav.drawer.language'))
+    await user.selectOptions(selector, 'en')
+
+    expect(screen.getByRole('dialog', { name: 'Go to' })).toBeInTheDocument()
+    expect(screen.getByLabelText('Language you\'re learning')).toBeInTheDocument()
+    expect(screen.getByText('Connect Drive')).toBeInTheDocument()
+
+    await user.click(screen.getByRole('button', { name: 'Settings' }))
+    expect(screen.getByRole('heading', { name: 'Settings' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Learning' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Drive connection' })).toBeInTheDocument()
+
+    await openDrawer(user, i18n)
+    await user.click(screen.getByRole('button', { name: 'Today’s Session' }))
+    expect(screen.getByRole('heading', { name: 'Gemini Live session' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Session result' })).toBeInTheDocument()
+    expect(screen.getByRole('heading', { name: 'Written chat with CompAI' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Copy prompt' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Analyze and save session' })).toBeInTheDocument()
   })
 })

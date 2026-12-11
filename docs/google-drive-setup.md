@@ -35,7 +35,7 @@ The app only requests `https://www.googleapis.com/auth/drive.file`, the narrow s
 1. Open **Settings** in CompAI.
 2. Paste the Client ID into **Google Client ID**.
 3. Save the settings.
-4. Use **Connect Drive** in the header. The Google consent popup opens directly from your click.
+4. Use **Connect Drive** in the drawer or in **Settings**. The Google consent popup opens directly from your click.
 
 The first connection creates the per-language file if it does not exist. Later turns are saved to the same file. If Drive is unreachable, CompAI falls back to the last local cache for that language.
 

@@ -1,5 +1,5 @@
 import { createRef } from 'react'
-import { render, screen } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { I18nextProvider } from 'react-i18next'
 import { describe, expect, it, vi } from 'vitest'
@@ -24,17 +24,7 @@ function renderTopBar(overrides: Partial<Parameters<typeof TopBar>[0]> = {}) {
   const triggerRef = createRef<HTMLButtonElement>()
   const props = {
     targetLanguage: 'de-DE',
-    targetOptions: [
-      { value: 'en-US', label: 'English (US)' },
-      { value: 'de-DE', label: 'Deutsch' },
-    ],
-    onTargetLanguageChange: vi.fn(),
-    uiLocale: 'en' as const,
-    timeZone: 'UTC',
     sync: syncModel(),
-    onConnectDrive: vi.fn(),
-    connecting: false,
-    onOpenSettings: vi.fn(),
     onOpenMenu: vi.fn(),
     menuOpen: false,
     triggerRef,
@@ -49,29 +39,47 @@ function renderTopBar(overrides: Partial<Parameters<typeof TopBar>[0]> = {}) {
 }
 
 describe('TopBar', () => {
-  it('shows the mark, name, target picker, Drive pill, and menu button in order', () => {
+  it('renders only the mark, name, passive language badge, passive Drive state and menu', () => {
     const { i18n, triggerRef } = renderTopBar()
     const header = screen.getByRole('banner')
-    const text = header.textContent ?? ''
 
     expect(header.querySelector('svg')).not.toBeNull()
     expect(screen.getByText(i18n.t('app.title'))).toBeInTheDocument()
-    expect(screen.getByLabelText(i18n.t('topbar.targetLanguage.label'))).toBeInTheDocument()
+    expect(
+      screen.getByRole('group', {
+        name: i18n.t('topbar.targetLanguage.current', { language: 'Deutsch' }),
+      }),
+    ).toBeInTheDocument()
     expect(screen.getByText(i18n.t('drive.status.offline'))).toBeInTheDocument()
-    const menu = screen.getByRole('button', { name: i18n.t('nav.menu.open') })
+
+    const buttons = within(header).getAllByRole('button')
+    expect(buttons).toHaveLength(1)
+    const menu = buttons[0]
     expect(menu).toBe(triggerRef.current)
+    expect(menu).toHaveAccessibleName(i18n.t('nav.menu.open'))
     expect(menu).toHaveAttribute('aria-expanded', 'false')
 
-    expect(text.indexOf(i18n.t('app.title'))).toBeLessThan(
-      text.indexOf(i18n.t('drive.status.offline')),
-    )
+    expect(within(header).queryByRole('combobox')).toBeNull()
+    expect(within(header).queryByRole('textbox')).toBeNull()
+    expect(within(header).queryByRole('navigation')).toBeNull()
   })
 
-  it('does not render navigation entries or an interface-language control', () => {
+  it('never exposes configuration or connection actions in the header', () => {
     const { i18n } = renderTopBar()
-    expect(screen.queryByRole('navigation')).toBeNull()
-    expect(screen.queryByLabelText(i18n.t('nav.drawer.language'))).toBeNull()
-    expect(screen.queryByRole('button', { name: i18n.t('nav.today') })).toBeNull()
+    const header = screen.getByRole('banner')
+
+    expect(
+      within(header).queryByRole('button', { name: i18n.t('topbar.drive.connect') }),
+    ).toBeNull()
+    expect(
+      within(header).queryByRole('button', { name: i18n.t('topbar.drive.openSettings') }),
+    ).toBeNull()
+    expect(
+      within(header).queryByLabelText(i18n.t('topbar.targetLanguage.label')),
+    ).toBeNull()
+    expect(
+      within(header).queryByLabelText(i18n.t('nav.drawer.language')),
+    ).toBeNull()
   })
 
   it('reports the expanded state and opens the drawer', async () => {
@@ -83,57 +91,31 @@ describe('TopBar', () => {
     expect(onOpenMenu).toHaveBeenCalledTimes(1)
 
     renderTopBar({ menuOpen: true })
-    expect(screen.getAllByRole('button', { name: i18n.t('nav.menu.close') })[0]).toHaveAttribute(
-      'aria-expanded',
-      'true',
-    )
+    const openMenus = screen.getAllByRole('button', { name: i18n.t('nav.menu.close') })
+    expect(openMenus[0]).toHaveAttribute('aria-expanded', 'true')
   })
 
-  it('keeps the existing target-language selector behaviour, including custom codes', async () => {
-    const user = userEvent.setup()
-    const onTargetLanguageChange = vi.fn()
-    const { i18n } = renderTopBar({ onTargetLanguageChange })
-    const select = screen.getByLabelText(i18n.t('topbar.targetLanguage.label'))
-
-    await user.selectOptions(select, 'de-DE')
-    expect(onTargetLanguageChange).toHaveBeenCalledWith('de-DE')
-
-    await user.selectOptions(select, '__custom__')
-    const input = screen.getByPlaceholderText(i18n.t('topbar.targetLanguage.customPlaceholder'))
-    await user.type(input, 'pt-BR')
-    await user.click(screen.getByRole('button', { name: i18n.t('topbar.targetLanguage.apply') }))
-    expect(onTargetLanguageChange).toHaveBeenCalledWith('pt-BR')
-
-    await user.selectOptions(select, '__custom__')
-    await user.type(
-      screen.getByPlaceholderText(i18n.t('topbar.targetLanguage.customPlaceholder')),
-      'not a code',
-    )
-    await user.click(screen.getByRole('button', { name: i18n.t('topbar.targetLanguage.apply') }))
-    expect(screen.getByText(i18n.t('topbar.targetLanguage.invalidCode'))).toBeInTheDocument()
-  })
-
-  it('offers connect when disconnected and Settings when the state is error', async () => {
-    const user = userEvent.setup()
-    const onConnectDrive = vi.fn()
-    const onOpenSettings = vi.fn()
-    const { i18n } = renderTopBar({ onConnectDrive })
-    await user.click(screen.getByRole('button', { name: i18n.t('topbar.drive.connect') }))
-    expect(onConnectDrive).toHaveBeenCalledTimes(1)
-
-    renderTopBar({
-      sync: syncModel({ state: 'error', statusKey: 'drive.status.error', canConnect: false }),
-      onOpenSettings,
+  it('shows the passive Drive error copy without offering an action', () => {
+    const { i18n } = renderTopBar({
+      sync: syncModel({
+        state: 'error',
+        statusKey: 'drive.status.error',
+        errorKey: 'drive.errors.tokenExpired',
+        canConnect: false,
+      }),
     })
-    await user.click(screen.getAllByRole('button', { name: i18n.t('topbar.drive.openSettings') })[0])
-    expect(onOpenSettings).toHaveBeenCalledTimes(1)
+
+    const header = screen.getByRole('banner')
+    expect(within(header).getByText(i18n.t('drive.status.error'))).toBeInTheDocument()
+    expect(within(header).getByText(i18n.t('drive.errors.tokenExpired'))).toBeInTheDocument()
+    expect(within(header).getAllByRole('button')).toHaveLength(1)
   })
 
-  it('collapses the name, Drive label, and picker label at narrow widths without losing actions', () => {
+  it('keeps the language label, Drive label and menu target usable at narrow widths', () => {
     const { i18n } = renderTopBar()
-    expect(screen.getByText(i18n.t('app.title'))).toHaveClass('max-[480px]:hidden')
-    expect(screen.getByText(i18n.t('drive.status.offline'))).toHaveClass('max-[480px]:sr-only')
+    expect(screen.getByText('Deutsch')).toHaveClass('max-[480px]:hidden')
     expect(screen.getByText('de-DE')).toHaveClass('max-[480px]:inline')
+    expect(screen.getByText(i18n.t('drive.status.offline'))).toHaveClass('max-[480px]:sr-only')
     const menu = screen.getByRole('button', { name: i18n.t('nav.menu.open') })
     expect(menu).toHaveClass('min-h-11')
     expect(menu).toHaveClass('min-w-11')

@@ -17,6 +17,7 @@ const ACTIVE = ['2026-12-09', '2026-12-11'] as const
 function renderCalendar(options: {
   readonly locale?: UILocale
   readonly selectedDate?: string | null
+  readonly compact?: boolean
   readonly onSelectDate?: (date: string) => void
 } = {}) {
   const locale = options.locale ?? 'en'
@@ -28,6 +29,7 @@ function renderCalendar(options: {
         selectedDate={options.selectedDate ?? null}
         activityDates={ACTIVE}
         locale={locale}
+        compact={options.compact}
         onSelectDate={options.onSelectDate ?? vi.fn()}
       />
     </I18nextProvider>,
@@ -151,5 +153,26 @@ describe('SessionCalendar', () => {
     for (const button of within(monthPanel()).getAllByRole('button')) {
       expect(button.tabIndex).toBeGreaterThanOrEqual(0)
     }
+  })
+})
+
+describe('SessionCalendar compact strip', () => {
+  it('uses short week cells while keeping date and activity labels', () => {
+    const i18n = renderCalendar({ compact: true })
+    const days = within(strip()).getAllByRole('button')
+    expect(days).toHaveLength(7)
+    expect(days[0]).toHaveClass('min-h-11')
+    expect(days[0]).not.toHaveClass('min-h-16')
+    expect(days[0]).toHaveAccessibleName(dayStatus(i18n, '2026-12-07', false))
+    expect(
+      within(strip()).queryByText(i18n.t('calendar.today')),
+    ).toBeNull()
+  })
+
+  it('still expands into the month view', async () => {
+    const user = userEvent.setup()
+    const i18n = renderCalendar({ compact: true })
+    await user.click(screen.getByRole('button', { name: i18n.t('calendar.expand') }))
+    expect(monthPanel()).toBeInTheDocument()
   })
 })
