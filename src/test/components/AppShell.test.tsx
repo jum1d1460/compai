@@ -171,6 +171,30 @@ describe('AppShell', () => {
     expect(panel('settings').hasAttribute('hidden')).toBe(false)
   })
 
+  it('shows a localized last-sync timestamp from the sync model', async () => {
+    const i18n = createI18n({ lng: 'en' })
+    const memoryStore = createMemoryStore({ drive: createFakeDrivePort(), debounceMs: 0 })
+    render(
+      <I18nextProvider i18n={i18n}>
+        <AppShell
+          memoryStore={memoryStore}
+          settingsStore={useSettingsStore}
+          timeZone="UTC"
+        />
+      </I18nextProvider>,
+    )
+    await waitFor(() => expect(memoryStore.getState().memory).not.toBeNull())
+    memoryStore.setState({ lastSyncedAt: '2026-12-11T14:30:00Z' })
+
+    const date = new Intl.DateTimeFormat('en-US', {
+      dateStyle: 'medium',
+      timeStyle: 'short',
+      timeZone: 'UTC',
+    }).format(new Date('2026-12-11T14:30:00Z'))
+    expect(await screen.findByText(i18n.t('topbar.drive.lastSynced', { date }))).toBeInTheDocument()
+    expect(screen.queryByText('2026-12-11T14:30:00Z')).not.toBeInTheDocument()
+  })
+
   it('connects Drive with a token and blocks a missing client id', async () => {
     const user = userEvent.setup()
     const i18n = createI18n({ lng: 'en' })

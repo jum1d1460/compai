@@ -12,7 +12,8 @@
     "confirm": "Confirmar",
     "close": "Cerrar",
     "retry": "Reintentar",
-    "loading": "Cargando…"
+    "loading": "Cargando…",
+    "unknownDate": "Fecha desconocida"
   },
   "locale": {
     "label": "Idioma",
@@ -41,7 +42,8 @@
       "connect": "Conectar Drive",
       "connecting": "Conectando…",
       "settingsRequired": "Añade tu Google Client ID en Ajustes para conectar Drive.",
-      "openSettings": "Abrir Ajustes"
+      "openSettings": "Abrir Ajustes",
+      "lastSynced": "Última sincronización: {{date}}"
     }
   },
   "register": {
@@ -150,7 +152,6 @@
     "ledger": {
       "title": "Errores registrados",
       "empty": "Todavía no hay errores registrados.",
-      "occurrences": "{{count}} veces",
       "lastSeen": "Última vez: {{date}}",
       "category": "Categoría",
       "statusLabel": "Estado",
@@ -162,7 +163,10 @@
       "markResolved": "Marcar como dominado",
       "markActive": "Reactivar",
       "delete": "Eliminar",
-      "deleteConfirm": "¿Eliminar este error del segundo cerebro?"
+      "deleteConfirm": "¿Eliminar este error del segundo cerebro?",
+      "occurrences": "Veces",
+      "occurrences_one": "{{formattedCount}} vez",
+      "occurrences_other": "{{formattedCount}} veces"
     },
     "collocations": {
       "title": "Colocaciones",
@@ -185,6 +189,41 @@
       "importLanguageMismatch": "La copia pertenece a otro idioma.",
       "importRepaired": "La copia necesitó {{count}} reparaciones.",
       "noMemory": "No hay un registro cargado para exportar."
+    },
+    "telemetry": {
+      "title": "Resumen del progreso",
+      "subtitle": "Lo que tu segundo cerebro ha registrado.",
+      "recordedCorrections": "Correcciones registradas",
+      "errors": "Errores",
+      "activeErrors": "Errores activos",
+      "masteredErrors": "Errores dominados",
+      "collocations": "Colocaciones",
+      "masteredCollocations": "Colocaciones dominadas",
+      "tiers": "Por nivel",
+      "patterns": "Patrones recurrentes",
+      "noPatterns": "No hay patrones activos.",
+      "patternOccurrences_one": "{{formattedCount}} vez",
+      "patternOccurrences_other": "{{formattedCount}} veces",
+      "empty": "Todavía no hay actividad registrada."
+    },
+    "export": {
+      "title": "Exportar a Anki",
+      "description": "Descarga tarjetas compatibles con Anki.",
+      "scope": "Qué exportar",
+      "scopeActiveErrors": "Solo errores activos",
+      "scopeCollocations": "Solo colocaciones",
+      "scopeBoth": "Errores y colocaciones",
+      "format": "Formato",
+      "formatCsv": "CSV",
+      "formatTsv": "TSV",
+      "download": "Descargar",
+      "downloading": "Descargando…",
+      "success_one": "{{formattedCount}} tarjeta exportada.",
+      "success_other": "{{formattedCount}} tarjetas exportadas.",
+      "error": "No pudimos exportar las tarjetas.",
+      "empty": "No hay tarjetas para este alcance.",
+      "cardCount_one": "{{formattedCount}} tarjeta",
+      "cardCount_other": "{{formattedCount}} tarjetas"
     }
   },
   "settings": {
@@ -231,6 +270,16 @@
     },
     "security": {
       "note": "Tu clave y tu token de Drive nunca se guardan en localStorage ni en las copias."
+    },
+    "connection": {
+      "title": "Probar conexión",
+      "description": "Envía un ping mínimo al endpoint configurado.",
+      "test": "Probar conexión",
+      "testing": "Probando…",
+      "ok": "Conexión correcta con {{model}}.",
+      "rejected": "El endpoint rechazó la prueba. Revisa el modelo, la URL y la clave.",
+      "error": "No pudimos probar la conexión. Revisa la configuración e inténtalo de nuevo.",
+      "hint": "Envía un ping de 5 tokens; no guarda los ajustes."
     }
   },
   "a11y": {

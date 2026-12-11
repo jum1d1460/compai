@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Settings2 } from 'lucide-react'
 import { isValidLanguageCode } from '../../config/languagePresets'
+import { formatDateTime } from '../../services/formatters'
 import type { UILocale } from '../../types/memory'
 import { Button } from '../ui/Button'
 import { Select, type SelectOption } from '../ui/Select'
@@ -15,6 +16,7 @@ export interface TopBarProps {
   readonly onTargetLanguageChange: (code: string) => void
   readonly uiLocale: UILocale
   readonly onUiLocaleChange: (locale: UILocale) => void
+  readonly timeZone?: string
   readonly sync: SyncBadgeModel
   readonly onConnectDrive: () => void
   readonly connecting: boolean
@@ -30,6 +32,7 @@ export function TopBar({
   onTargetLanguageChange,
   uiLocale,
   onUiLocaleChange,
+  timeZone,
   sync,
   onConnectDrive,
   connecting,
@@ -110,7 +113,21 @@ export function TopBar({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <SyncBadge model={sync} />
+          <div className="flex flex-col items-start gap-1">
+            <SyncBadge model={sync} />
+            {sync.lastSyncedAt === null ? null : (
+              <span className="text-xs text-slate-500">
+                {t('topbar.drive.lastSynced', {
+                  date:
+                    formatDateTime(
+                      sync.lastSyncedAt,
+                      uiLocale,
+                      timeZone === undefined ? undefined : { timeZone },
+                    ) ?? t('common.unknownDate'),
+                })}
+              </span>
+            )}
+          </div>
           {sync.canConnect ? (
             <Button onClick={onConnectDrive} loading={connecting} variant="secondary">
               {connecting ? t('topbar.drive.connecting') : t('topbar.drive.connect')}

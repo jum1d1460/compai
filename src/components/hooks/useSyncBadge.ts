@@ -9,6 +9,7 @@ export interface SyncBadgeModel {
   readonly errorKey: DriveErrorI18nKey | null
   readonly noticeKey: DriveNoticeKey | null
   readonly canConnect: boolean
+  readonly lastSyncedAt: string | null
 }
 
 const STATUS_KEYS: Record<SyncStatus, LocaleKey> = {
@@ -38,6 +39,7 @@ export function deriveSyncBadge(
     errorKey: state.errorKey,
     noticeKey: state.noticeKey,
     canConnect: state.driveSession === null,
+    lastSyncedAt: state.lastSyncedAt,
   }
 }
 

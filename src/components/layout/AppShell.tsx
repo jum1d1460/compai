@@ -30,6 +30,7 @@ export interface AppShellProps {
   readonly clipboard?: ClipboardPort
   readonly downloadBackup?: DownloadPort
   readonly now?: () => Date
+  readonly timeZone?: string
 }
 
 const defaultClipboard: ClipboardPort = {
@@ -49,6 +50,7 @@ export function AppShell({
   clipboard = defaultClipboard,
   downloadBackup = downloadTextFile,
   now = () => new Date(),
+  timeZone,
 }: AppShellProps) {
   const { t, i18n } = useTranslation()
   const [view, setView] = useState<ViewId>('studio')
@@ -123,6 +125,7 @@ export function AppShell({
         onTargetLanguageChange={handleTargetChange}
         uiLocale={uiLocale}
         onUiLocaleChange={handleUiLocaleChange}
+        timeZone={timeZone}
         sync={sync}
         onConnectDrive={() => {
           void handleConnect()
@@ -200,7 +203,7 @@ export function AppShell({
           aria-labelledby="tab-settings"
           hidden={view !== 'settings'}
         >
-          <SettingsView settingsStore={settingsStore} />
+          <SettingsView settingsStore={settingsStore} createClient={createClient} />
         </section>
         {memory === null && activeTargetLang !== null && !startup.loading ? (
           <p className="sr-only">{t('studio.status.noMemory')}</p>

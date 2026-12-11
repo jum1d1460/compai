@@ -6,6 +6,7 @@ import {
   type LLMClientResult,
   type LLMErrorCode,
   type LLMErrorI18nKey,
+  type LLMMessage,
   type LLMRequest,
   type LLMResponse,
 } from '../types/llm'
@@ -138,11 +139,26 @@ function extractJsonPayload(content: string): unknown {
   }
 }
 
+function assertValidMaxTokens(value: number | undefined): void {
+  if (
+    value !== undefined &&
+    (typeof value !== 'number' || !Number.isFinite(value) || !Number.isInteger(value) || value <= 0)
+  ) {
+    throw new TypeError('invalid_llm_request: maxTokens is not valid')
+  }
+}
+
+function assertProbePayload(payload: unknown): void {
+  if (!isPlainObject(payload)) throw invalidJsonError()
+  if (!Array.isArray(payload.choices) || payload.choices.length === 0) throw invalidJsonError()
+}
+
 export function createLLMClient(config: LLMClientConfig, deps: LLMClientDeps = {}): LLMClient {
   assertValidConfig(config)
   const frozenConfig: LLMClientConfig = Object.freeze({ ...config })
 
-  const complete = async (request: LLMRequest): Promise<LLMResponse> => {
+  const send = async (request: LLMRequest): Promise<unknown> => {
+    assertValidMaxTokens(request.maxTokens)
     const fetchImpl = deps.fetchImpl ?? globalThis.fetch
     const controller = new AbortController()
     let timedOut = false
@@ -156,15 +172,17 @@ export function createLLMClient(config: LLMClientConfig, deps: LLMClientDeps = {
     })
 
     try {
+      const body: Record<string, unknown> = {
+        model: frozenConfig.model,
+        messages: request.messages,
+        stream: false,
+      }
+      if (request.maxTokens !== undefined) body.max_tokens = request.maxTokens
       const response = await Promise.race([
         fetchImpl(normalizeChatEndpoint(frozenConfig.baseUrl), {
           method: 'POST',
           headers: buildHeaders(frozenConfig),
-          body: JSON.stringify({
-            model: frozenConfig.model,
-            messages: request.messages,
-            stream: false,
-          }),
+          body: JSON.stringify(body),
           signal: controller.signal,
         }),
         timeout,
@@ -179,7 +197,7 @@ export function createLLMClient(config: LLMClientConfig, deps: LLMClientDeps = {
         throw invalidJsonError()
       }
       if (timedOut) throw timeoutError()
-      return { content: extractAssistantContent(payload) }
+      return payload
     } catch (error) {
       if (timedOut) throw timeoutError()
       if (error instanceof LLMError) throw error
@@ -187,6 +205,11 @@ export function createLLMClient(config: LLMClientConfig, deps: LLMClientDeps = {
     } finally {
       if (timer !== undefined) clearTimeout(timer)
     }
+  }
+
+  const complete = async (request: LLMRequest): Promise<LLMResponse> => {
+    const payload = await send(request)
+    return { content: extractAssistantContent(payload) }
   }
 
   const completeJSON = async <T,>(
@@ -203,7 +226,38 @@ export function createLLMClient(config: LLMClientConfig, deps: LLMClientDeps = {
     throw invalidJsonError()
   }
 
-  return { config: frozenConfig, complete, completeJSON }
+  const probe = async (): Promise<void> => {
+    const messages: readonly LLMMessage[] = [{ role: 'user', content: 'ping' }]
+    try {
+      const payload = await send({ messages, maxTokens: 5 })
+      assertProbePayload(payload)
+      return
+    } catch (error) {
+      if (error instanceof LLMError && error.httpStatus === 400) {
+        const payload = await send({ messages })
+        assertProbePayload(payload)
+        return
+      }
+      throw error
+    }
+  }
+
+  return { config: frozenConfig, complete, completeJSON, probe }
+}
+
+export interface LLMConnectionTestDeps extends LLMClientDeps {
+  readonly createClient?: (config: LLMClientConfig, deps?: LLMClientDeps) => LLMClient
+}
+
+export async function testLLMConnection(
+  config: LLMClientConfig,
+  deps: LLMConnectionTestDeps = {},
+): Promise<LLMClientResult<void>> {
+  const factory = deps.createClient ?? createLLMClient
+  const client = factory(config, deps)
+  return settle(async () => {
+    await client.probe()
+  })
 }
 
 export async function settle<T>(

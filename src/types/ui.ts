@@ -5,5 +5,5 @@ export interface ClipboardPort {
 }
 
 export interface DownloadPort {
-  (fileName: string, content: string): Promise<void>
+  (fileName: string, content: string, mimeType?: string): Promise<void>
 }

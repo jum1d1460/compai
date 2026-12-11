@@ -42,6 +42,9 @@ describe('SecondBrainWikiView', () => {
       </I18nextProvider>,
     )
 
+    expect(screen.getByText(i18n.t('wiki.telemetry.title'))).toBeInTheDocument()
+    expect(screen.getByText(i18n.t('wiki.export.title'))).toBeInTheDocument()
+
     const rows = screen.getAllByRole('row')
     expect(within(rows[1] as HTMLElement).getByText('das Tor')).toBeInTheDocument()
     expect(within(rows[2] as HTMLElement).getByText('der Hund')).toBeInTheDocument()

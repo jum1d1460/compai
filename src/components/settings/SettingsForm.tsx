@@ -1,13 +1,21 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { StoreApi, UseBoundStore } from 'zustand'
+import { testLLMConnection } from '../../services/llmClient'
 import type { SettingsStore } from '../../store/useSettingsStore'
+import type { LLMClient, LLMClientConfig } from '../../types/llm'
 import { Button } from '../ui/Button'
 import { StatusAnnouncer } from '../ui/StatusAnnouncer'
 import { TextField } from '../ui/TextField'
 
 export interface SettingsFormProps {
   readonly settingsStore: UseBoundStore<StoreApi<SettingsStore>>
+  readonly createClient?: (config: LLMClientConfig) => LLMClient
+}
+
+interface ConnectionState {
+  readonly status: 'idle' | 'testing' | 'ok' | 'error'
+  readonly message?: string
 }
 
 interface Draft {
@@ -26,7 +34,7 @@ function isAllowedBaseUrl(value: string): boolean {
   )
 }
 
-export function SettingsForm({ settingsStore }: SettingsFormProps) {
+export function SettingsForm({ settingsStore, createClient }: SettingsFormProps) {
   const { t } = useTranslation()
   const formId = useId()
   const fieldIds = {
@@ -46,8 +54,18 @@ export function SettingsForm({ settingsStore }: SettingsFormProps) {
   })
   const [errors, setErrors] = useState<Partial<Record<keyof Draft, string>>>({})
   const [saved, setSaved] = useState(false)
+  const [connection, setConnection] = useState<ConnectionState>({ status: 'idle' })
+  const requestId = useRef(0)
+
+  useEffect(() => {
+    return () => {
+      requestId.current += 1
+    }
+  }, [])
 
   const update = (field: keyof Draft, value: string): void => {
+    requestId.current += 1
+    setConnection({ status: 'idle' })
     setDraft((previous) => ({ ...previous, [field]: value }))
     setSaved(false)
   }
@@ -80,6 +98,41 @@ export function SettingsForm({ settingsStore }: SettingsFormProps) {
     })
     settingsStore.getState().setGoogleClientId(draft.googleClientId.trim())
     setSaved(true)
+  }
+
+  const testConnection = async (): Promise<void> => {
+    if (!validate()) return
+    const id = requestId.current + 1
+    requestId.current = id
+    setConnection({ status: 'testing' })
+    const config: LLMClientConfig = {
+      baseUrl: draft.baseUrl.trim(),
+      apiKey: draft.apiKey,
+      model: draft.model.trim(),
+      timeoutMs: Number(draft.timeoutMs),
+    }
+    try {
+      const result = await testLLMConnection(
+        config,
+        createClient === undefined ? undefined : { createClient },
+      )
+      if (id !== requestId.current) return
+      if (result.ok) {
+        setConnection({
+          status: 'ok',
+          message: t('settings.connection.ok', { model: config.model }),
+        })
+        return
+      }
+      if (result.error.code === 'NETWORK_ERROR' && result.error.httpStatus === 400) {
+        setConnection({ status: 'error', message: t('settings.connection.rejected') })
+        return
+      }
+      setConnection({ status: 'error', message: t(result.error.i18nKey) })
+    } catch {
+      if (id !== requestId.current) return
+      setConnection({ status: 'error', message: t('settings.connection.error') })
+    }
   }
 
   return (
@@ -133,6 +186,27 @@ export function SettingsForm({ settingsStore }: SettingsFormProps) {
             onChange={(event) => update('timeoutMs', event.target.value)}
           />
         </div>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            variant="secondary"
+            onClick={() => void testConnection()}
+            loading={connection.status === 'testing'}
+          >
+            {connection.status === 'testing'
+              ? t('settings.connection.testing')
+              : t('settings.connection.test')}
+          </Button>
+          {connection.status === 'testing' ? (
+            <StatusAnnouncer message={t('settings.connection.testing')} />
+          ) : null}
+          {connection.message === undefined ? null : (
+            <StatusAnnouncer
+              message={connection.message}
+              tone={connection.status === 'ok' ? 'success' : 'error'}
+            />
+          )}
+        </div>
+        <p className="text-xs text-slate-500">{t('settings.connection.hint')}</p>
       </section>
       <section className="flex flex-col gap-3">
         <h2 className="text-lg font-semibold text-slate-900">{t('settings.google.title')}</h2>

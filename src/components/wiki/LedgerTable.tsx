@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { ErrorLedgerEntry, ErrorStatus } from '../../types/memory'
+import { formatDate, formatNumber } from '../../services/formatters'
+import type { ErrorLedgerEntry, ErrorStatus, UILocale } from '../../types/memory'
 import { Badge } from '../ui/Badge'
 import { Button } from '../ui/Button'
 import { ConfirmInline } from '../ui/ConfirmInline'
@@ -8,11 +9,12 @@ import { EmptyState } from '../ui/EmptyState'
 
 export interface LedgerTableProps {
   readonly entries: readonly ErrorLedgerEntry[]
+  readonly uiLocale: UILocale
   readonly onSetStatus: (id: string, status: ErrorStatus) => void
   readonly onDelete: (id: string) => void
 }
 
-export function LedgerTable({ entries, onSetStatus, onDelete }: LedgerTableProps) {
+export function LedgerTable({ entries, uiLocale, onSetStatus, onDelete }: LedgerTableProps) {
   const { t } = useTranslation()
   const [confirmId, setConfirmId] = useState<string | null>(null)
 
@@ -43,9 +45,16 @@ export function LedgerTable({ entries, onSetStatus, onDelete }: LedgerTableProps
                 <Badge tone="grammar">{t(`category.${entry.category}`)}</Badge>
               </td>
               <td className="px-3 py-2">
-                <div>{t('wiki.ledger.occurrences', { count: entry.occurrences })}</div>
+                <div>
+                  {t('wiki.ledger.occurrences', {
+                    count: entry.occurrences,
+                    formattedCount: formatNumber(entry.occurrences, uiLocale) ?? String(entry.occurrences),
+                  })}
+                </div>
                 <div className="text-xs text-slate-500">
-                  {t('wiki.ledger.lastSeen', { date: entry.last_seen })}
+                  {t('wiki.ledger.lastSeen', {
+                    date: formatDate(entry.last_seen, uiLocale) ?? t('common.unknownDate'),
+                  })}
                 </div>
               </td>
               <td className="px-3 py-2">

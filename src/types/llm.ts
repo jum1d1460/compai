@@ -38,6 +38,7 @@ export type ChatMessage = LLMMessage
 
 export interface LLMRequest {
   readonly messages: readonly LLMMessage[]
+  readonly maxTokens?: number
 }
 
 export interface LLMResponse {
@@ -51,6 +52,7 @@ export interface LLMClient {
     request: LLMRequest,
     validate: (value: unknown) => value is T,
   ): Promise<T>
+  probe(): Promise<void>
 }
 
 export interface LLMErrorInfo {

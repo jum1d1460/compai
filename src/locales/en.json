@@ -12,7 +12,8 @@
     "confirm": "Confirm",
     "close": "Close",
     "retry": "Retry",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "unknownDate": "Unknown date"
   },
   "locale": {
     "label": "Language",
@@ -41,7 +42,8 @@
       "connect": "Connect Drive",
       "connecting": "Connecting…",
       "settingsRequired": "Add your Google Client ID in Settings to connect Drive.",
-      "openSettings": "Open Settings"
+      "openSettings": "Open Settings",
+      "lastSynced": "Last sync: {{date}}"
     }
   },
   "register": {
@@ -150,7 +152,6 @@
     "ledger": {
       "title": "Recorded errors",
       "empty": "No recorded errors yet.",
-      "occurrences": "{{count}} times",
       "lastSeen": "Last seen: {{date}}",
       "category": "Category",
       "statusLabel": "Status",
@@ -162,7 +163,10 @@
       "markResolved": "Mark as mastered",
       "markActive": "Reactivate",
       "delete": "Delete",
-      "deleteConfirm": "Delete this error from the Second Brain?"
+      "deleteConfirm": "Delete this error from the Second Brain?",
+      "occurrences": "Occurrences",
+      "occurrences_one": "{{formattedCount}} time",
+      "occurrences_other": "{{formattedCount}} times"
     },
     "collocations": {
       "title": "Collocations",
@@ -185,6 +189,41 @@
       "importLanguageMismatch": "The backup belongs to another language.",
       "importRepaired": "The backup needed {{count}} repairs.",
       "noMemory": "There is no loaded record to export."
+    },
+    "telemetry": {
+      "title": "Progress summary",
+      "subtitle": "What your Second Brain has recorded.",
+      "recordedCorrections": "Corrections recorded",
+      "errors": "Errors",
+      "activeErrors": "Active errors",
+      "masteredErrors": "Mastered errors",
+      "collocations": "Collocations",
+      "masteredCollocations": "Mastered collocations",
+      "tiers": "By tier",
+      "patterns": "Recurring patterns",
+      "noPatterns": "No active patterns.",
+      "patternOccurrences_one": "{{formattedCount}} time",
+      "patternOccurrences_other": "{{formattedCount}} times",
+      "empty": "No recorded activity yet."
+    },
+    "export": {
+      "title": "Export to Anki",
+      "description": "Download Anki-compatible cards.",
+      "scope": "What to export",
+      "scopeActiveErrors": "Active errors only",
+      "scopeCollocations": "Collocations only",
+      "scopeBoth": "Errors and collocations",
+      "format": "Format",
+      "formatCsv": "CSV",
+      "formatTsv": "TSV",
+      "download": "Download",
+      "downloading": "Downloading…",
+      "success_one": "{{formattedCount}} card exported.",
+      "success_other": "{{formattedCount}} cards exported.",
+      "error": "We couldn't export the cards.",
+      "empty": "No cards for this scope.",
+      "cardCount_one": "{{formattedCount}} card",
+      "cardCount_other": "{{formattedCount}} cards"
     }
   },
   "settings": {
@@ -231,6 +270,16 @@
     },
     "security": {
       "note": "Your key and Drive token are never stored in localStorage or in backups."
+    },
+    "connection": {
+      "title": "Test connection",
+      "description": "Sends a minimal ping to the configured endpoint.",
+      "test": "Test connection",
+      "testing": "Testing…",
+      "ok": "Connected to {{model}}.",
+      "rejected": "The endpoint rejected the test. Check the model, URL, and key.",
+      "error": "We couldn't test the connection. Check the configuration and try again.",
+      "hint": "Sends a 5-token ping; it doesn't save your settings."
     }
   },
   "a11y": {

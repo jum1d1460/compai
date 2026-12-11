@@ -1,5 +1,9 @@
-export async function downloadTextFile(fileName: string, content: string): Promise<void> {
-  const blob = new Blob([content], { type: 'application/json' })
+export async function downloadTextFile(
+  fileName: string,
+  content: string,
+  mimeType = 'application/json',
+): Promise<void> {
+  const blob = new Blob([content], { type: mimeType })
   const url = URL.createObjectURL(blob)
   try {
     const anchor = document.createElement('a')

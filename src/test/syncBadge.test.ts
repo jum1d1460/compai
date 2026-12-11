@@ -5,6 +5,18 @@ import type { DriveSession } from '../store/useMemoryStore'
 const SESSION: DriveSession = { accessToken: 'token' }
 
 describe('deriveSyncBadge', () => {
+  it('projects the last sync timestamp', () => {
+    const model = deriveSyncBadge({
+      driveSession: SESSION,
+      syncStatus: 'saved',
+      isDirty: false,
+      lastSyncedAt: '2026-12-11T10:00:00.000Z',
+      errorKey: null,
+      noticeKey: null,
+    })
+    expect(model.lastSyncedAt).toBe('2026-12-11T10:00:00.000Z')
+  })
+
   it('follows the five-state derivation order', () => {
     expect(
       deriveSyncBadge({
