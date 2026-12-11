@@ -1,0 +1,32 @@
+{
+  "app": {
+    "title": "CompAI",
+    "loading": "Cargando…",
+    "retry": "Reintentar"
+  },
+  "locale": {
+    "label": "Idioma",
+    "es": "Español",
+    "en": "Inglés"
+  },
+  "memory": {
+    "notices": {
+      "repaired": "Se aplicaron valores por defecto a {{count}} campo(s).",
+      "dropped": "Se descartaron {{count}} entrada(s).",
+      "genericPreset": "Se usó un perfil genérico para este idioma.",
+      "languageMismatch": "El archivo pertenece a otro idioma."
+    },
+    "error": {
+      "unknown": "Ocurrió un error inesperado."
+    }
+  },
+  "llm": {
+    "errors": {
+      "auth": "No pudimos autenticar con el proveedor. Revisa tu clave de API.",
+      "rateLimit": "El proveedor está limitando las solicitudes. Espera un momento y vuelve a intentarlo.",
+      "network": "El endpoint no pudo completar la solicitud. Revisa la conexión o la configuración.",
+      "timeout": "La solicitud tardó demasiado y se canceló. Inténtalo de nuevo.",
+      "invalidJson": "La respuesta del modelo no tiene el formato esperado."
+    }
+  }
+}

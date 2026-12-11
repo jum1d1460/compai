@@ -1,0 +1,32 @@
+{
+  "app": {
+    "title": "CompAI",
+    "loading": "Loading…",
+    "retry": "Retry"
+  },
+  "locale": {
+    "label": "Language",
+    "es": "Spanish",
+    "en": "English"
+  },
+  "memory": {
+    "notices": {
+      "repaired": "Defaults were applied to {{count}} field(s).",
+      "dropped": "{{count}} entry(ies) were dropped.",
+      "genericPreset": "A generic profile was used for this language.",
+      "languageMismatch": "The file belongs to another language."
+    },
+    "error": {
+      "unknown": "An unexpected error occurred."
+    }
+  },
+  "llm": {
+    "errors": {
+      "auth": "We couldn't authenticate with the provider. Check your API key.",
+      "rateLimit": "The provider is rate-limiting requests. Wait a moment and try again.",
+      "network": "The endpoint could not complete the request. Check your connection or configuration.",
+      "timeout": "The request took too long and was cancelled. Try again.",
+      "invalidJson": "The model's response does not have the expected format."
+    }
+  }
+}
