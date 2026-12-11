@@ -7,9 +7,10 @@ import {
   selectActiveErrors,
   selectLearningCollocations,
 } from '../services/promptBuilder'
-import type { CollocationEntry, ErrorLedgerEntry } from '../types/memory'
+import type { CollocationEntry, CompAIMemory, ErrorLedgerEntry } from '../types/memory'
 import { buildDailyRecommendations } from '../services/sessionRecommender'
 import { makeMemory } from './fixtures/memoryFixture'
+import type { DeepPartial } from './fixtures/memoryFixture'
 
 function ledgerEntry(overrides: Partial<ErrorLedgerEntry> = {}): ErrorLedgerEntry {
   return {
@@ -521,11 +522,44 @@ describe('written studio prompt — determinism and purity', () => {
   })
 })
 
-describe('voice bridge prompt — structure and shared core', () => {
-  it('emits the nine headers in the declared order', () => {
-    expect(promptHeaders(buildVoiceBridgePrompt(makeMemory()))).toEqual([
+function englishMemory(overrides: DeepPartial<CompAIMemory> = {}): CompAIMemory {
+  return makeMemory({
+    language_config: {
+      native_language: { code: 'es', label: 'Español', direction: 'ltr' },
+      target_language: { code: 'en-US', label: 'English (US)', direction: 'ltr' },
+    },
+    learner_profile: { focus_areas: ['pronunciation', 'fluency'] },
+    error_ledger: [
+      ledgerEntry({
+        id: 'en-active',
+        category: 'grammar',
+        pattern: 'I have went',
+        correction: 'I went',
+        occurrences: 4,
+        last_seen: '2026-12-10',
+      }),
+    ],
+    collocations: [collocation({ expression: 'take a photo', meaning: 'hacer una foto' })],
+    ...overrides,
+  })
+}
+
+function englishRecommendation(memory: CompAIMemory) {
+  const [recommendation] = buildDailyRecommendations(memory)
+  if (recommendation === undefined) throw new Error('missing recommendation')
+  return recommendation
+}
+
+describe('voice bridge prompt — en-US target-language isolation', () => {
+  const memory = englishMemory()
+  const prompt = buildVoiceBridgePrompt(memory)
+
+  it('emits the twelve target-language headers in the declared order', () => {
+    expect(promptHeaders(prompt)).toEqual([
+      'Accent and language lock',
+      'Opening move',
       'Role',
-      'Language pair',
+      'Target language',
       'Learner profile',
       'Pedagogy',
       'Active error priorities',
@@ -533,37 +567,188 @@ describe('voice bridge prompt — structure and shared core', () => {
       'Oral correction policy',
       'Pronunciation and prosody focus',
       'Portability',
+      'Session close and debrief block',
     ])
   })
 
-  it('shares the five context sections byte-for-byte with the written prompt', () => {
-    const memory = makeMemory()
-    const written = buildWrittenStudioPrompt(memory)
-    const voice = buildVoiceBridgePrompt(memory)
-    for (const title of [
+  it('contains no native-language code, label, instruction or collocation meaning', () => {
+    expect(prompt).not.toContain('Español')
+    expect(prompt).not.toContain('Native language')
+    expect(prompt).not.toContain('native language')
+    expect(prompt).not.toContain('hacer una foto')
+    expect(prompt).not.toMatch(/explanation in (the )?native language/i)
+    expect(prompt).not.toMatch(/direction: ltr\.\s*Target language/i)
+  })
+
+  it('opens with an explicit native accent and language lock', () => {
+    const body = sectionBody(prompt, 'Accent and language lock')
+    expect(body).toContain(
+      'Speak exclusively in English (US) (en-US) with an authentic General American English accent.',
+    )
+    expect(body).toMatch(/native prosody, rhythm, stress, intonation, contractions, and connected speech/i)
+    expect(body).toMatch(/never mix languages or code-switch/i)
+    expect(body).toMatch(
+      /Every spoken word, including the closing debrief block, stays in English \(US\)/i,
+    )
+  })
+
+  it('starts with a natural greeting and the first recommendation question', () => {
+    const body = sectionBody(prompt, 'Opening move')
+    expect(body).toMatch(
+      /Begin the session immediately with a natural greeting in English \(US\)/i,
+    )
+    expect(body).toMatch(/first question based on today's recommendation/i)
+    expect(body).toMatch(/do not introduce yourself/i)
+  })
+
+  it('renders the recommendation in English from its structured fields', () => {
+    const recommendation = englishRecommendation(memory)
+    const withRecommendation = buildVoiceBridgePrompt(memory, recommendation)
+    expect(promptHeaders(withRecommendation)).toEqual([
+      'Accent and language lock',
+      'Opening move',
       'Role',
-      'Language pair',
+      'Target language',
       'Learner profile',
       'Pedagogy',
       'Active error priorities',
-    ]) {
-      expect(sectionBody(voice, title), title).toBe(sectionBody(written, title))
-    }
+      "Today's recommendation",
+      'Conversational pacing',
+      'Oral correction policy',
+      'Pronunciation and prosody focus',
+      'Portability',
+      'Session close and debrief block',
+    ])
+    expect(withRecommendation).toContain(
+      'Practice the recurring grammar pattern "I have went" until "I went" feels automatic.',
+    )
+    expect(withRecommendation).toContain(
+      'Anchor: recurring grammar error "I have went" → "I went".',
+    )
+    expect(withRecommendation).not.toContain(recommendation.promptInstruction)
   })
 
-  it('returns a plain string with no trailing newline', () => {
-    const prompt = buildVoiceBridgePrompt(makeMemory())
-    expect(typeof prompt).toBe('string')
-    expect(prompt.endsWith('\n')).toBe(false)
+  it('closes with exactly one English debrief block', () => {
+    const start = prompt.indexOf('DEBRIEF_START')
+    const end = prompt.indexOf('DEBRIEF_END')
+    expect(start).toBeGreaterThan(-1)
+    expect(end).toBeGreaterThan(start)
+    expect(prompt.match(/DEBRIEF_START/g)).toHaveLength(1)
+    expect(prompt.match(/DEBRIEF_END/g)).toHaveLength(1)
+
+    const block = prompt.slice(start, end)
+    expect(block).toContain('"new_errors"')
+    expect(block).toContain('"suggested_collocations"')
+    expect(block).not.toContain('Español')
+
+    const closing = sectionBody(prompt, 'Session close and debrief block')
+    expect(closing).toMatch(/exactly one summary block in English \(US\)/i)
+    expect(closing).toMatch(/same language, accent, and voice/i)
+    expect(closing).not.toContain('Español')
+  })
+
+  it('is deterministic and does not mutate the frozen record', () => {
+    const snapshot = structuredClone(memory)
+    expect(buildVoiceBridgePrompt(memory)).toBe(buildVoiceBridgePrompt(memory))
+    buildVoiceBridgePrompt(memory)
+    expect(memory).toEqual(snapshot)
   })
 })
 
-describe('voice bridge prompt — pacing and oral correction', () => {
-  const voice = buildVoiceBridgePrompt(makeMemory())
+describe('voice bridge prompt — supported target packs', () => {
+  it.each([
+    ['de-DE', 'Deutsch', 'Hochdeutsch', 'Akzent und Sprachbindung'],
+    ['fr-FR', 'Français', 'français métropolitain', 'Accent et verrouillage linguistique'],
+    ['zh-CN', '中文', '标准普通话', '口音与语言锁定'],
+  ] as const)(
+    'writes the whole prompt in the %s target language',
+    (code, label, accent, firstHeader) => {
+      const prompt = buildVoiceBridgePrompt(
+        makeMemory({
+          language_config: { target_language: { code, label, direction: 'ltr' } },
+        }),
+      )
+      expect(promptHeaders(prompt)[0]).toBe(firstHeader)
+      expect(prompt).toContain(accent)
+      expect(prompt).toContain('DEBRIEF_START')
+      expect(prompt).toContain('DEBRIEF_END')
+      expect(prompt).not.toContain('Español')
+      expect(prompt).not.toContain('Conversational pacing')
+      expect(prompt).not.toContain('Accent and language lock')
+      expect(prompt).not.toContain('native language')
+    },
+  )
+
+  it('keeps the native-language name out even when it differs from Spanish', () => {
+    const prompt = buildVoiceBridgePrompt(
+      makeMemory({
+        language_config: {
+          native_language: { code: 'fr-FR', label: 'Français', direction: 'ltr' },
+          target_language: { code: 'de-DE', label: 'Deutsch', direction: 'ltr' },
+        },
+      }),
+    )
+    expect(prompt).not.toContain('Français')
+    expect(prompt).toContain('Hochdeutsch')
+    expect(prompt).toContain('DEBRIEF_START')
+  })
+
+  it('falls back to English directives for an unsupported base without native leakage', () => {
+    const prompt = buildVoiceBridgePrompt(
+      makeMemory({
+        language_config: {
+          target_language: { code: 'ar-SA', label: 'العربية', direction: 'rtl' },
+        },
+      }),
+    )
+    expect(prompt).toContain('## Accent and language lock')
+    expect(prompt).toContain('العربية')
+    expect(prompt).toContain('DEBRIEF_START')
+    expect(prompt).not.toContain('Español')
+  })
+})
+
+describe('voice bridge prompt — localized empty states and RTL', () => {
+  it('states an empty ledger in the target language', () => {
+    const prompt = buildVoiceBridgePrompt(englishMemory({ error_ledger: [] }))
+    expect(sectionBody(prompt, 'Active error priorities')).toContain(
+      'No active errors are recorded.',
+    )
+  })
+
+  it('states empty focus areas and an empty domain in the target language', () => {
+    const prompt = buildVoiceBridgePrompt(
+      englishMemory({
+        learner_profile: { focus_areas: [] },
+        pedagogy_config: { domain_context: '' },
+      }),
+    )
+    expect(sectionBody(prompt, 'Learner profile')).toContain('Focus areas: none configured.')
+    expect(sectionBody(prompt, 'Pedagogy')).toContain(
+      'No domain context is configured; keep the conversation general.',
+    )
+  })
+
+  it('adds the right-to-left instruction for an rtl target', () => {
+    const prompt = buildVoiceBridgePrompt(
+      englishMemory({
+        language_config: {
+          target_language: { code: 'en-US', label: 'English (US)', direction: 'rtl' },
+        },
+      }),
+    )
+    expect(sectionBody(prompt, 'Pronunciation and prosody focus')).toMatch(
+      /right-to-left reading and script direction/i,
+    )
+  })
+})
+
+describe('voice bridge prompt — pacing, correction, prosody and portability', () => {
+  const prompt = buildVoiceBridgePrompt(englishMemory())
 
   it('requires pacing rules for short spoken turns', () => {
-    const body = sectionBody(voice, 'Conversational pacing')
-    expect(body).toMatch(/short turns/i)
+    const body = sectionBody(prompt, 'Conversational pacing')
+    expect(body).toMatch(/turns short/i)
     expect(body).toMatch(/natural pauses/i)
     expect(body).toMatch(/no monologues/i)
     expect(body).toMatch(/at most one question at a time/i)
@@ -571,39 +756,25 @@ describe('voice bridge prompt — pacing and oral correction', () => {
   })
 
   it('requires non-intrusive oral correction rules', () => {
-    const body = sectionBody(voice, 'Oral correction policy')
+    const body = sectionBody(prompt, 'Oral correction policy')
     expect(body).toMatch(/never interrupt/i)
     expect(body).toMatch(/recast/i)
     expect(body).toMatch(/correct form naturally/i)
     expect(body).toMatch(/at most one item per learner turn/i)
-    expect(body).toMatch(/prioriti[sz]e active ledger patterns/i)
+    expect(body).toMatch(/active error patterns/i)
     expect(body).toMatch(/continue the conversation/i)
   })
 
-  it('never asks for written corrections', () => {
-    expect(voice.toLowerCase()).not.toContain('written correction')
+  it('never asks for written corrections during the conversation', () => {
+    expect(prompt.toLowerCase()).not.toContain('written correction policy')
+    expect(sectionBody(prompt, 'Portability')).toMatch(/written corrections or explanations/i)
   })
-})
-
-describe('voice bridge prompt — pronunciation, prosody and portability', () => {
-  const prosody = (focusAreas: readonly ('pronunciation' | 'fluency' | 'grammar')[], direction: 'ltr' | 'rtl' = 'ltr') =>
-    sectionBody(
-      buildVoiceBridgePrompt(
-        makeMemory({
-          language_config: {
-            target_language: { code: 'fr-FR', label: 'Français', direction },
-          },
-          learner_profile: { focus_areas: focusAreas },
-        }),
-      ),
-      'Pronunciation and prosody focus',
-    )
 
   it('names the target language and the full prosody checklist', () => {
-    const body = prosody([])
-    expect(body).toContain('fr-FR')
-    expect(body).toContain('Français')
-    expect(body).toContain('direction: ltr')
+    const body = sectionBody(prompt, 'Pronunciation and prosody focus')
+    expect(body).toContain('en-US')
+    expect(body).toContain('English (US)')
+    expect(body).toContain('direction: left to right')
     expect(body).toMatch(/segmental accuracy/i)
     expect(body).toMatch(/stress/i)
     expect(body).toMatch(/rhythm/i)
@@ -612,32 +783,34 @@ describe('voice bridge prompt — pronunciation, prosody and portability', () =>
   })
 
   it('prioritises segmental accuracy and recasts for pronunciation', () => {
-    expect(prosody(['pronunciation'])).toMatch(/segmental accuracy and corrective recasts/i)
+    const body = sectionBody(
+      buildVoiceBridgePrompt(englishMemory({ learner_profile: { focus_areas: ['pronunciation'] } })),
+      'Pronunciation and prosody focus',
+    )
+    expect(body).toMatch(/segmental accuracy and corrective recasts/i)
   })
 
   it('prioritises rhythm and flow for fluency', () => {
-    const body = prosody(['fluency'])
+    const body = sectionBody(
+      buildVoiceBridgePrompt(englishMemory({ learner_profile: { focus_areas: ['fluency'] } })),
+      'Pronunciation and prosody focus',
+    )
     expect(body).toMatch(/rhythm and flow/i)
     expect(body).toMatch(/over isolated accuracy/i)
   })
 
   it('still requires natural stress, rhythm and intonation without those focus areas', () => {
-    expect(prosody(['grammar'])).toMatch(/natural stress, rhythm, and intonation/i)
-  })
-
-  it('adds the right-to-left instruction for an rtl target', () => {
-    expect(prosody([], 'rtl')).toMatch(/right-to-left reading and script direction/i)
-  })
-
-  it('does not throw for empty focus areas', () => {
-    expect(() => prosody([])).not.toThrow()
+    const body = sectionBody(
+      buildVoiceBridgePrompt(englishMemory({ learner_profile: { focus_areas: ['grammar'] } })),
+      'Pronunciation and prosody focus',
+    )
+    expect(body).toMatch(/natural stress, rhythm, and intonation/i)
   })
 
   it('states portability without leaked product or storage references', () => {
-    const body = sectionBody(buildVoiceBridgePrompt(makeMemory()), 'Portability')
+    const body = sectionBody(prompt, 'Portability')
     expect(body).toMatch(/standalone plain text/i)
     expect(body).toMatch(/without modification/i)
-    expect(body).toMatch(/structured output/i)
     expect(body).toMatch(/product screens/i)
     expect(body).toMatch(/vendor-specific syntax/i)
     expect(body.toLowerCase()).not.toContain('json')
@@ -660,14 +833,13 @@ describe('voice bridge prompt — determinism and portability guarantees', () =>
   ]
 
   it('produces byte-identical output on repeated calls', () => {
-    const memory = makeMemory()
+    const memory = englishMemory()
     expect(buildVoiceBridgePrompt(memory)).toBe(buildVoiceBridgePrompt(memory))
   })
 
-  it('contains no JSON, vendor, product or storage reference', () => {
-    const prompt = buildVoiceBridgePrompt(makeMemory())
+  it('contains no vendor, product or storage reference', () => {
+    const prompt = buildVoiceBridgePrompt(englishMemory())
     const lower = prompt.toLowerCase()
-    expect(lower).not.toContain('json')
     expect(lower).not.toContain('compai')
     expect(lower).not.toContain('drive')
     expect(lower).not.toContain('localstorage')
@@ -677,34 +849,14 @@ describe('voice bridge prompt — determinism and portability guarantees', () =>
   })
 
   it('contains no unresolved placeholder', () => {
-    const prompt = buildVoiceBridgePrompt(makeMemory())
-    for (const marker of ['{{', '}}', '[TODO]', 'TBD', 'FIXME']) {
+    const prompt = buildVoiceBridgePrompt(englishMemory())
+    for (const marker of ['{{', '}}', '[TODO]', 'TBD', 'FIXME', '{label}', '{code}', '{accent}']) {
       expect(prompt).not.toContain(marker)
     }
   })
 
-  it('keeps the five shared sections identical after all voice edits', () => {
-    const memory = makeMemory({
-      error_ledger: Array.from({ length: 6 }, (_, index) =>
-        ledgerEntry({ id: `v-${index}`, occurrences: 6 - index }),
-      ),
-      collocations: [collocation({ expression: 'voice-only', meaning: 'solo voz' })],
-    })
-    const written = buildWrittenStudioPrompt(memory)
-    const voice = buildVoiceBridgePrompt(memory)
-    for (const title of [
-      'Role',
-      'Language pair',
-      'Learner profile',
-      'Pedagogy',
-      'Active error priorities',
-    ]) {
-      expect(sectionBody(voice, title), title).toBe(sectionBody(written, title))
-    }
-  })
-
   it('does not mutate the frozen record', () => {
-    const memory = makeMemory()
+    const memory = englishMemory()
     const snapshot = structuredClone(memory)
     buildVoiceBridgePrompt(memory)
     expect(memory).toEqual(snapshot)
@@ -722,34 +874,21 @@ describe('voice bridge prompt — determinism and portability guarantees', () =>
 
 describe('voice bridge prompt — today recommendation', () => {
   it('keeps the shipped bytes when no recommendation is supplied', () => {
-    const memory = makeMemory()
+    const memory = englishMemory()
     expect(buildVoiceBridgePrompt(memory)).toBe(buildVoiceBridgePrompt(memory, null))
     expect(buildVoiceBridgePrompt(memory)).toBe(buildVoiceBridgePrompt(memory, undefined))
     expect(buildVoiceBridgePrompt(memory)).not.toContain("## Today's recommendation")
   })
 
   it('injects exactly one recommendation section with its instruction and anchor', () => {
-    const memory = makeMemory({
+    const memory = englishMemory({
       error_ledger: [ledgerEntry({ id: 'focus', occurrences: 4 })],
     })
-    const [recommendation] = buildDailyRecommendations(memory)
-    if (recommendation === undefined) throw new Error('missing recommendation')
-
+    const recommendation = englishRecommendation(memory)
     const prompt = buildVoiceBridgePrompt(memory, recommendation)
 
-    expect(promptHeaders(prompt)).toEqual([
-      'Role',
-      'Language pair',
-      'Learner profile',
-      'Pedagogy',
-      'Active error priorities',
-      "Today's recommendation",
-      'Conversational pacing',
-      'Oral correction policy',
-      'Pronunciation and prosody focus',
-      'Portability',
-    ])
-    expect(prompt).toContain(recommendation.promptInstruction)
+    expect(promptHeaders(prompt)).toContain("Today's recommendation")
+    expect(prompt).toContain(recommendation.pattern ?? '')
     expect(prompt).toContain(
       `Anchor: recurring ${recommendation.category} error "${recommendation.pattern}" → "${recommendation.correction}".`,
     )
@@ -757,22 +896,22 @@ describe('voice bridge prompt — today recommendation', () => {
   })
 
   it('renders continuity, domain, and fresh-start anchors', () => {
-    const continuityMemory = makeMemory({
+    const continuityMemory = englishMemory({
       error_ledger: [],
       sessions: [
         {
           id: 'ses',
           date: '2026-12-10',
-          turns: [{ id: 'turn', role: 'learner', content: 'Ein Thema.' }],
+          turns: [{ id: 'turn', role: 'learner', content: 'A recent topic.' }],
         },
       ],
     })
-    const domainMemory = makeMemory({
+    const domainMemory = englishMemory({
       error_ledger: [],
       sessions: [],
       pedagogy_config: { domain_context: 'software engineering' },
     })
-    const freshMemory = makeMemory({
+    const freshMemory = englishMemory({
       error_ledger: [],
       sessions: [],
       pedagogy_config: { domain_context: '' },
@@ -786,7 +925,7 @@ describe('voice bridge prompt — today recommendation', () => {
     }
 
     expect(buildVoiceBridgePrompt(continuityMemory, continuity)).toContain(
-      'Anchor: recent topic "Ein Thema.".',
+      'Anchor: recent topic "A recent topic.".',
     )
     expect(buildVoiceBridgePrompt(domainMemory, domain)).toContain(
       'Anchor: configured domain "software engineering".',

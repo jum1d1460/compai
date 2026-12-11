@@ -183,8 +183,9 @@ describe('quickstart S1-S10 — prompt compiler and LLM client', () => {
 
   it('S3 compiles a portable voice bridge prompt', () => {
     const prompt = buildVoiceBridgePrompt(makeMemory())
-    expect(headersOf(prompt)).toHaveLength(9)
-    expect(prompt.toLowerCase()).not.toContain('json')
+    expect(headersOf(prompt)).toHaveLength(12)
+    expect(prompt).toContain('DEBRIEF_START')
+    expect(prompt).toContain('DEBRIEF_END')
     for (const vendor of ['openai', 'anthropic', 'gemini', 'mistral']) {
       expect(prompt.toLowerCase()).not.toContain(vendor)
     }

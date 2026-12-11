@@ -96,7 +96,7 @@ describe('VoiceSessionCard', () => {
       .toBeInTheDocument()
 
     const prompt = screen.getByLabelText(i18n.t('today.voice.prompt.aria'))
-    expect(prompt.textContent).toContain("## Today's recommendation")
+    expect(prompt.textContent).toContain('## Empfehlung für heute')
     expect(prompt.textContent).toContain('ich habe gegangen')
     expect(prompt).toHaveAttribute('tabindex', '0')
   })

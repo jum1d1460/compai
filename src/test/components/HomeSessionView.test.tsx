@@ -200,7 +200,7 @@ describe('HomeSessionView', () => {
       ),
     ).toBeInTheDocument()
     expect(promptText(i18n)).toContain('ich habe gegangen')
-    expect(promptText(i18n)).toContain("## Today's recommendation")
+    expect(promptText(i18n)).toContain('## Empfehlung für heute')
     expect(
       screen.getByText(i18n.t('today.voice.recommendation.counter', { current: 1, total: 2 })),
     ).toBeInTheDocument()
@@ -380,7 +380,7 @@ describe('HomeSessionView', () => {
     expect(
       screen.getByText(i18n.t('today.voice.recommendation.counter', { current: 1, total: 1 })),
     ).toBeInTheDocument()
-    expect(promptText(i18n)).toContain('Anchor: open topic.')
+    expect(promptText(i18n)).toContain('Anker: offenes Thema.')
   })
 
   it('renders the Spanish surface with translated labels', async () => {

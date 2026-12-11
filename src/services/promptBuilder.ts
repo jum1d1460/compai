@@ -2,9 +2,16 @@ import type {
   CollocationEntry,
   CompAIMemory,
   ErrorLedgerEntry,
+  LanguageRef,
   Strictness,
 } from '../types/memory'
 import type { SessionRecommendation } from './sessionRecommender'
+import {
+  VOICE_DEBRIEF_JSON,
+  formatVoiceTemplate,
+  resolveVoicePromptPack,
+} from './voicePromptPacks'
+import type { VoicePromptPack } from './voicePromptPacks'
 
 export const MAX_ACTIVE_ERRORS = 5
 export const MAX_RELEVANT_COLLOCATIONS = 5
@@ -178,82 +185,132 @@ export function buildWrittenStudioPrompt(memory: CompAIMemory): string {
   ].join('\n\n')
 }
 
-const PACING_TEXT = [
-  'Keep short turns and stay conversational.',
-  'Use natural pauses between ideas.',
-  'No monologues.',
-  'Ask at most one question at a time.',
-  'Let the learner interrupt at any moment.',
-].join('\n')
+function voiceProfileSection(memory: CompAIMemory, pack: VoicePromptPack): string {
+  const profile = memory.learner_profile
+  const focus =
+    profile.focus_areas.length === 0
+      ? pack.lines.emptyFocus
+      : profile.focus_areas.map((area) => pack.focus[area]).join(', ')
+  return formatVoiceTemplate(pack.lines.profile, {
+    current: profile.current_level,
+    target: profile.target_level,
+    focus,
+  })
+}
 
-const ORAL_CORRECTION_TEXT = [
-  'Never interrupt the learner.',
-  'Recast the correct form naturally.',
-  'Limit correction to at most one item per learner turn.',
-  'Prioritise active ledger patterns.',
-  'Continue the conversation after the recast.',
-].join('\n')
+function voicePedagogySection(memory: CompAIMemory, pack: VoicePromptPack): string {
+  const pedagogy = memory.pedagogy_config
+  const domain =
+    pedagogy.domain_context === ''
+      ? pack.lines.noDomain
+      : formatVoiceTemplate(pack.lines.domain, { domain: pedagogy.domain_context })
+  return [
+    formatVoiceTemplate(pack.lines.register, { register: pack.register[pedagogy.register] }),
+    formatVoiceTemplate(pack.lines.strictness, {
+      strictness: pack.strictness[pedagogy.strictness],
+    }),
+    domain,
+  ].join('\n')
+}
 
-const PORTABILITY_TEXT = [
-  'This prompt is standalone plain text and can be pasted into any real-time voice tool without modification or setup.',
-  'Do not produce structured output of any kind; speak only.',
-  'Do not reference product screens, local storage, cloud files, or vendor-specific syntax.',
-].join('\n')
+function voiceErrorsSection(memory: CompAIMemory, pack: VoicePromptPack): string {
+  const errors = selectActiveErrors(memory)
+  if (errors.length === 0) return pack.lines.emptyErrors
+  const items = errors.map(
+    (entry) =>
+      `- [${pack.category[entry.category]}] "${entry.pattern}" → "${entry.correction}" ×${entry.occurrences}`,
+  )
+  return [pack.lines.errorsIntro, ...items].join('\n')
+}
 
-function prosodySection(memory: CompAIMemory): string {
+function voiceRecommendationSection(
+  recommendation: SessionRecommendation,
+  pack: VoicePromptPack,
+): string {
+  const values: Readonly<Record<string, string>> = {
+    category: recommendation.category === null ? '' : pack.category[recommendation.category],
+    pattern: recommendation.pattern ?? '',
+    correction: recommendation.correction ?? '',
+    topic: recommendation.topic ?? '',
+    domain: recommendation.domain ?? '',
+  }
+  return [
+    formatVoiceTemplate(pack.lines.recommendations[recommendation.kind], values),
+    formatVoiceTemplate(pack.lines.anchors[recommendation.kind], values),
+  ].join('\n')
+}
+
+function voiceProsodySection(memory: CompAIMemory, pack: VoicePromptPack): string {
   const target = memory.language_config.target_language
   const focusAreas = memory.learner_profile.focus_areas
   const hasPronunciation = focusAreas.includes('pronunciation')
   const hasFluency = focusAreas.includes('fluency')
   const lines = [
-    `Focus on pronunciation and prosody for ${target.code} (${target.label}), direction: ${target.direction}.`,
-    'Attend to segmental accuracy, stress, rhythm, intonation, and connected speech.',
+    formatVoiceTemplate(pack.lines.prosody, {
+      label: target.label,
+      code: target.code,
+      direction: pack.direction[target.direction],
+    }),
   ]
-  if (hasPronunciation) lines.push('Prioritise segmental accuracy and corrective recasts.')
-  if (hasFluency) lines.push('Prioritise rhythm and flow over isolated accuracy.')
-  if (!hasPronunciation && !hasFluency) {
-    lines.push('Prioritise natural stress, rhythm, and intonation.')
-  }
-  if (target.direction === 'rtl') {
-    lines.push('Respect right-to-left reading and script direction.')
-  }
+  if (hasPronunciation) lines.push(pack.lines.prosodyFocus.pronunciation)
+  if (hasFluency) lines.push(pack.lines.prosodyFocus.fluency)
+  if (!hasPronunciation && !hasFluency) lines.push(pack.lines.prosodyFocus.balanced)
+  if (target.direction === 'rtl') lines.push(pack.lines.rtl)
   return lines.join('\n')
 }
 
-function recommendationAnchor(recommendation: SessionRecommendation): string {
-  switch (recommendation.kind) {
-    case 'error-focus':
-      return `Anchor: recurring ${String(recommendation.category)} error "${recommendation.pattern ?? ''}" → "${recommendation.correction ?? ''}".`
-    case 'continuity':
-      return `Anchor: recent topic "${recommendation.topic ?? ''}".`
-    case 'domain-focus':
-      return `Anchor: configured domain "${recommendation.domain ?? ''}".`
-    case 'fresh-start':
-      return 'Anchor: open topic.'
-  }
-}
-
-function recommendationSection(recommendation: SessionRecommendation): string {
-  return [
-    `Kind: ${recommendation.kind}.`,
-    recommendation.promptInstruction,
-    recommendationAnchor(recommendation),
-  ].join('\n')
+function voiceDebriefSection(target: LanguageRef, pack: VoicePromptPack): string {
+  return formatVoiceTemplate(pack.lines.debrief, {
+    label: target.label,
+    json: VOICE_DEBRIEF_JSON,
+  })
 }
 
 export function buildVoiceBridgePrompt(
   memory: CompAIMemory,
   recommendation?: SessionRecommendation | null,
 ): string {
-  const sections = [...renderContextSections(memory)]
+  const target = memory.language_config.target_language
+  const pack = resolveVoicePromptPack(target.code)
+  const direction = pack.direction[target.direction]
+  const accent = pack.accent(target)
+  const sections = [
+    section(
+      pack.headers.accent,
+      formatVoiceTemplate(pack.lines.accent, {
+        label: target.label,
+        code: target.code,
+        accent,
+      }),
+    ),
+    section(
+      pack.headers.opening,
+      formatVoiceTemplate(pack.lines.opening, { label: target.label }),
+    ),
+    section(pack.headers.role, pack.lines.role),
+    section(
+      pack.headers.language,
+      formatVoiceTemplate(pack.lines.language, {
+        label: target.label,
+        code: target.code,
+        direction,
+      }),
+    ),
+    section(pack.headers.profile, voiceProfileSection(memory, pack)),
+    section(pack.headers.pedagogy, voicePedagogySection(memory, pack)),
+    section(pack.headers.errors, voiceErrorsSection(memory, pack)),
+  ]
   if (recommendation !== undefined && recommendation !== null) {
-    sections.push(section("Today's recommendation", recommendationSection(recommendation)))
+    sections.push(
+      section(pack.headers.recommendation, voiceRecommendationSection(recommendation, pack)),
+    )
   }
   sections.push(
-    section('Conversational pacing', PACING_TEXT),
-    section('Oral correction policy', ORAL_CORRECTION_TEXT),
-    section('Pronunciation and prosody focus', prosodySection(memory)),
-    section('Portability', PORTABILITY_TEXT),
+    section(pack.headers.pacing, pack.lines.pacing),
+    section(pack.headers.correction, pack.lines.correction),
+    section(pack.headers.prosody, voiceProsodySection(memory, pack)),
+    section(pack.headers.portability, pack.lines.portability),
+    section(pack.headers.debrief, voiceDebriefSection(target, pack)),
   )
   return sections.join('\n\n')
 }
