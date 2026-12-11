@@ -15,6 +15,23 @@ export const DEFAULT_LLM_CONFIG: LLMClientConfig = Object.freeze({
   timeoutMs: DEFAULT_LLM_TIMEOUT_MS,
 })
 
+function environmentValue(value: string | undefined): string {
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+export function defaultLlmConfig(): LLMClientConfig {
+  return {
+    baseUrl: environmentValue(import.meta.env.VITE_LLM_BASE_URL),
+    apiKey: environmentValue(import.meta.env.VITE_LLM_API_KEY),
+    model: environmentValue(import.meta.env.VITE_LLM_MODEL),
+    timeoutMs: DEFAULT_LLM_TIMEOUT_MS,
+  }
+}
+
+export function defaultGoogleClientId(): string {
+  return environmentValue(import.meta.env.VITE_GOOGLE_CLIENT_ID)
+}
+
 export interface SettingsState {
   readonly uiLocale: UILocale
   readonly activeTargetLang: string | null
@@ -55,8 +72,8 @@ export function createInitialSettingsState(): SettingsState {
   return {
     uiLocale: resolved.locale,
     activeTargetLang: null,
-    llmConfig: { ...DEFAULT_LLM_CONFIG },
-    googleClientId: '',
+    llmConfig: defaultLlmConfig(),
+    googleClientId: defaultGoogleClientId(),
   }
 }
 
@@ -78,8 +95,9 @@ function sanitizeSettings(persisted: unknown, current: SettingsState): SettingsS
       : null
 
   const llm = isObject(persisted.llmConfig) ? persisted.llmConfig : {}
-  const baseUrl = typeof llm.baseUrl === 'string' ? llm.baseUrl : DEFAULT_LLM_CONFIG.baseUrl
-  const model = typeof llm.model === 'string' ? llm.model : DEFAULT_LLM_CONFIG.model
+  const envDefaults = defaultLlmConfig()
+  const baseUrl = typeof llm.baseUrl === 'string' ? llm.baseUrl : envDefaults.baseUrl
+  const model = typeof llm.model === 'string' ? llm.model : envDefaults.model
   const timeoutMs =
     typeof llm.timeoutMs === 'number' && Number.isFinite(llm.timeoutMs) && llm.timeoutMs > 0
       ? llm.timeoutMs
@@ -88,8 +106,11 @@ function sanitizeSettings(persisted: unknown, current: SettingsState): SettingsS
   return {
     uiLocale,
     activeTargetLang,
-    llmConfig: { baseUrl, apiKey: '', model, timeoutMs },
-    googleClientId: typeof persisted.googleClientId === 'string' ? persisted.googleClientId : '',
+    llmConfig: { baseUrl, apiKey: envDefaults.apiKey, model, timeoutMs },
+    googleClientId:
+      typeof persisted.googleClientId === 'string'
+        ? persisted.googleClientId
+        : defaultGoogleClientId(),
   }
 }
 
