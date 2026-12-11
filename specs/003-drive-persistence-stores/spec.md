@@ -214,7 +214,7 @@ Negative and boundary cases that MUST be absorbed by a typed result or a documen
   1. throw a `TypeError` containing `invalid_target_language_code` for an empty or non-string code, making no state change and no request;
   2. resolve without any request when the same language is already loaded and the force option is not set;
   3. increment the monotonic `activeRequestId`, clear `memory`, `origin`, `driveFileId`, `lastSyncedAt`, `errorKey`, `noticeKey`, and `diagnostics`, and set `syncStatus` to `syncing` before starting the request;
-  4. flush any pending debounced save belonging to the previous language before clearing its state;
+  4. start the pending debounced write for the previous language before clearing its state, without blocking the switch on its completion; that write's completion MUST be ignored when its snapshot language no longer matches the active language;
   5. with an active Drive session, call `findOrCreateMemoryFile` for the exact language, adopt the returned memory, file id, origin, and diagnostics, seed `lastSyncedAt` from the returned modification time, and mirror the record to the language's cache key;
   6. without an active Drive session, read the language's cache key and adopt it when it validates, otherwise build an in-memory factory record; set `syncStatus` to `offline` and issue zero requests in both cases;
   7. apply a response only when its `activeRequestId` still matches the current value and its language still equals the active language, discarding every stale response without changing any observable field;

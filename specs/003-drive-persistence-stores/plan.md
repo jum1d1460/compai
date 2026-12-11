@@ -71,7 +71,7 @@ Every task follows RED → GREEN → REFACTOR and ends at `pnpm test:run` + `pnp
 
 ### Prerequisite R0 — repository state this feature must edit
 
-1. `src/test/i18n-types.test.ts` pins the `LocaleKey` union and asserts `LOCALE_KEYS` has length **16**. Adding 12 keys makes it fail by construction until task T14 edits both the union and the length. That is a planned edit; the assertion is not weakened, it is extended.
+1. `src/test/i18n-types.test.ts` pins the `LocaleKey` union and asserts `LOCALE_KEYS` has length **16**, and `src/test/quickstart.test.ts` (S9, Feature 002) asserts the same length. Adding 12 keys makes both fail by construction until the unions and the lengths are extended to **28**. That is a planned edit; neither assertion is weakened.
 2. `src/config/defaultMemory.ts` keeps `DEFAULT_NATIVE_LANGUAGE` private. The Drive adapter needs the same default to build a `LoadContext`, so T2 exports it. No second literal is introduced.
 3. `src/test/noLiteralAudit.test.ts` scans `src/{components,services,store}/**/*.{ts,tsx}` as raw text. The new service and store files must therefore contain no shipped sentence.
 4. `package.json` still installs `vite ^8.4.0` against the constitution's Vite 6. This feature does not change it and must not claim the drift is fixed.
@@ -758,6 +758,7 @@ These are recorded, not silently reinterpreted. **A1–A4 come from the requeste
 | A9 | FR-038/FR-039 "reported as a dropped update"; `applyTurnUpdates` returns `void` and no sink exists | Either add a sink (typed return or a `droppedUpdates` field) or delete the reporting wording. Interim: delete the wording; no test asserts an unshipped report | T12 |
 | A10 | FR-031 injects `setTimeoutImpl`/`clearTimeoutImpl` | Remove both; use Vitest fake timers. `now` and `debounceMs` stay injectable | T13 |
 | A11 | FR-033 writes directly into the settings singleton from the store factory | Add `deps.onLanguageLoaded`; the app wires it. Keeps `createMemoryStore` pure | T11 |
+| A12 | FR-032.4 says the previous language's pending save is flushed before the switch clears state, which would block the switch on a slow Drive response | Start the write without awaiting it; its completion is already guarded by the snapshot's language, so the switch proceeds and the late result touches nothing | T026 |
 
 Items deliberately **not** amended, with reasons:
 - Folder scoping (`folderId`): kept. It is one validated optional query clause, and removing it would change a public option the brief did not ask to drop.
